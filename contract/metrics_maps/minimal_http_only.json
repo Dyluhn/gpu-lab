@@ -1,0 +1,19 @@
+{
+  "_doc": "HTTP-only metrics map for OpenAI-compatible servers that do not expose /metrics. With every canonical metric set to null, MetricsReader does not fetch /metrics at all; checks that require gauges or counters report skip or untested rather than failing.",
+  "running": null,
+  "waiting": null,
+  "kv_usage": null,
+  "prefix_hits": null,
+  "prefix_queries": null,
+  "generation_tokens": null,
+  "preemptions": null,
+  "decode_steps": null,
+  "decode_step_seconds": null,
+  "draft_tokens": null,
+  "draft_accepted": null,
+  "kv_capacity_tokens": null,
+  "graph_steps": null,
+  "graph_recorded": null,
+  "graph_passes": null,
+  "link_bytes": null
+}

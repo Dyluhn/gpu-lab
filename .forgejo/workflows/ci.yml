@@ -1,0 +1,29 @@
+# Codeberg / Forgejo Actions. Enable Actions in the repository settings first. The job runs in a plain Python
+# container and fetches the commit with git, so it needs no Node-based actions.
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: codeberg-tiny
+    container:
+      image: docker.io/library/python:3.12-bookworm
+    steps:
+      - name: Checkout
+        run: |
+          git clone --no-checkout "${{ github.server_url }}/${{ github.repository }}.git" src
+          git -C src fetch --depth 1 origin "${{ github.sha }}"
+          git -C src checkout --detach "${{ github.sha }}"
+      - name: Install
+        run: python -m pip install pyyaml pytest==9.0.3
+      - name: Privacy check
+        run: cd src && python scripts/check_privacy.py
+      - name: Fast tests
+        run: cd src && python -m pytest -q -rs
+      - name: Slow CPU tests
+        run: cd src && python -m pytest -q -m slow
+      - name: radiance adapter tests
+        run: cd src && python -m unittest discover -s radiance -p 'test_*.py'
+      - name: Every command answers --help
+        run: cd src && for c in bin/*; do "$c" --help > /dev/null || { echo "$c --help failed"; exit 1; }; done

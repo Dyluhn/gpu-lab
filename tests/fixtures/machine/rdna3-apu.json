@@ -1,0 +1,16 @@
+{
+  "_comment": "Test machine: a single-card RDNA 3 APU. ILLUSTRATIVE round numbers, not measured on any device. It has no link_gbps (one card, no tensor parallel) and no matrix_tflops.fp8 (RDNA 3 has no fp8 WMMA).",
+  "calibration": {
+    "_comment": "illustrative values with fixture provenance so SOL accepts them",
+    "stream_gbps": {"value": 200.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+    "matrix_tflops": {
+      "iu8": {"value": 50.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+      "bf16": {"value": 50.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+      "fp16": {"value": 50.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"}
+    },
+    "dispatch_us": {"value": 6.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+    "graph_dispatch_us": {"value": 3.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+    "host_to_device_gbps": {"value": 50.0, "measured_at": "2026-12-01T00:00:00Z", "method": "fixture: illustrative, not measured", "commit": "0000000"},
+    "skipped": {"matrix_tflops.fp8": "unsupported_on_gfx11"}
+  }
+}

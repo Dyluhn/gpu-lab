@@ -1,0 +1,23 @@
+{
+  "_doc": "Test machine: round invented ceilings so hand-computed SOL oracles stay readable. Not a real card.",
+  "locks": ["/path/to/card1.lock", "/path/to/card0.lock"],
+  "results": "/path/to/results",
+  "calibration": {
+    "_doc": "each value carries its provenance; SOL refuses a value without it",
+    "stream_gbps": {"value": 500.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"},
+    "matrix_tflops": {
+      "fp16": {"value": 100.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"},
+      "fp8": {"value": 200.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"}
+    },
+    "dispatch_us": {"value": 5.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"},
+    "graph_dispatch_us": {"value": 2.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"},
+    "link_gbps": {"value": 25.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"},
+    "host_to_device_gbps": {"value": 20.0, "measured_at": "2026-11-17T00:00:00Z", "method": "fixture: invented", "commit": "0000000"}
+  },
+  "datasheet": {
+    "_doc": "vendor peaks, for people only; SOL must never read these",
+    "stream_gbps": 640.0,
+    "matrix_tflops": {"fp16": 191.0, "fp8": 383.0},
+    "link_gbps": 64.0
+  }
+}

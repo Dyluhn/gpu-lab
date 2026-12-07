@@ -1,0 +1,9 @@
+{
+  "_doc": "Test machine with vendor peaks and no calibration: SOL must refuse it.",
+  "datasheet": {
+    "stream_gbps": 640.0,
+    "matrix_tflops": {"fp16": 191.0, "fp8": 383.0},
+    "dispatch_us": 5.0,
+    "link_gbps": 64.0
+  }
+}

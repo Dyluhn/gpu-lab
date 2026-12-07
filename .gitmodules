@@ -1,0 +1,6 @@
+[submodule "third_party/Magpie"]
+	path = third_party/Magpie
+	url = https://github.com/AMD-AGI/Magpie.git
+[submodule "third_party/exllamav3"]
+	path = third_party/exllamav3
+	url = https://github.com/turboderp-org/exllamav3.git

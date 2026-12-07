@@ -1,0 +1,656 @@
+I device: AQL backend, 1 device(s) [0:gfx1201]
+D loader.cpp:560  plugin 0: libavx 0.1.0 (/opt/radiance/share/radiance/kernels/libavx.so) -- 242 kernels, 242 schemas, 0 fat binaries, host
+W kernel plugin 'libhalo' has no device code for device 0: the fat binary has code objects for [gfx1151] and this card runs [gfx1201, gfx12-generic]. Its 487 device kernel(s) are left out of selection here.
+I plugin 'libhalo' declines this machine and is not loaded
+W kernel plugin 'libr3d' has no device code for device 0: the fat binary has code objects for [gfx1151, gfx11-generic] and this card runs [gfx1201, gfx12-generic]. Its 123 device kernel(s) are left out of selection here.
+I plugin 'libr3d' declines this machine and is not loaded
+D loader.cpp:560  plugin 1: libr4d 0.5.0 (/opt/radiance/share/radiance/kernels/libr4d.so) -- 593 kernels, 283 schemas, 112 fat binaries, gfx1201
+D loader.cpp:560  plugin 2: spechub 0.1.0 (/opt/radiance/share/radiance/kernels/spechub.so) -- 6 kernels, 3 schemas, 1 fat binaries, gfx1201
+D loader.cpp:560  plugin 3: libref 0.1.0 (/opt/radiance/share/radiance/kernels/libref.so) -- 242 kernels, 242 schemas, 0 fat binaries, host
+D loader.cpp:560  plugin 4: anima 0.1.0 (/opt/radiance/share/radiance/architectures/anima.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 5: bailing_hybrid 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 6: bailing_hybrid_gguf 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid_gguf.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 7: bailing_hybrid_gguf_q4km 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid_gguf_q4km.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 8: bailing_hybrid_gguf_q5km 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid_gguf_q5km.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 9: bailing_hybrid_gguf_q6k 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid_gguf_q6k.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 10: bailing_hybrid_gguf_q80 0.1.0 (/opt/radiance/share/radiance/architectures/bailing_hybrid_gguf_q80.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 11: breeze 0.1.0 (/opt/radiance/share/radiance/architectures/breeze.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 12: clef_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/clef_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 13: clef_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/clef_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 14: embgemma2 0.1.0 (/opt/radiance/share/radiance/architectures/embgemma2.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 15: fishomni 0.1.0 (/opt/radiance/share/radiance/architectures/fishomni.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 16: flint 0.1.0 (/opt/radiance/share/radiance/architectures/flint.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 17: flux3 0.1.0 (/opt/radiance/share/radiance/architectures/flux3.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 18: flux3distilled 0.1.0 (/opt/radiance/share/radiance/architectures/flux3distilled.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 19: gemma3 0.1.0 (/opt/radiance/share/radiance/architectures/gemma3.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 20: gemma4 0.1.0 (/opt/radiance/share/radiance/architectures/gemma4.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 21: gemma4_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/gemma4_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 22: glm5next 0.1.0 (/opt/radiance/share/radiance/architectures/glm5next.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 23: hunyuan3d2 0.1.0 (/opt/radiance/share/radiance/architectures/hunyuan3d2.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 24: hyv3_bf16 0.2.0 (/opt/radiance/share/radiance/architectures/hyv3_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 25: hyv3_fp8 0.2.0 (/opt/radiance/share/radiance/architectures/hyv3_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 26: hyv3_gguf 0.2.0 (/opt/radiance/share/radiance/architectures/hyv3_gguf.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 27: krea2 0.1.0 (/opt/radiance/share/radiance/architectures/krea2.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 28: laya 0.1.0 (/opt/radiance/share/radiance/architectures/laya.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 29: lfm2_bf16 0.2.0 (/opt/radiance/share/radiance/architectures/lfm2_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 30: llama_dense_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/llama_dense_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 31: llama_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/llama_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 32: ltx2 0.1.0 (/opt/radiance/share/radiance/architectures/ltx2.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 33: minimaxh3 0.1.0 (/opt/radiance/share/radiance/architectures/minimaxh3.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 34: minimaxmusic3 0.1.0 (/opt/radiance/share/radiance/architectures/minimaxmusic3.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 35: museglimmer 0.1.0 (/opt/radiance/share/radiance/architectures/museglimmer.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 36: museglimmer_ct 0.1.0 (/opt/radiance/share/radiance/architectures/museglimmer_ct.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 37: nemotron35_embed 0.5.0 (/opt/radiance/share/radiance/architectures/nemotron35_embed.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 38: nemotronh 0.1.0 (/opt/radiance/share/radiance/architectures/nemotronh.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 39: nomicbert 0.1.0 (/opt/radiance/share/radiance/architectures/nomicbert.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 40: qwen35_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/qwen35_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 41: qwen35_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/qwen35_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 42: qwen35_w8a8 0.1.0 (/opt/radiance/share/radiance/architectures/qwen35_w8a8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 43: qwen35moe_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/qwen35moe_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 44: qwen35moe_w8a8 0.1.0 (/opt/radiance/share/radiance/architectures/qwen35moe_w8a8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 45: qwen3asr_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/qwen3asr_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 46: qwen4exp_fp8 0.1.0 (/opt/radiance/share/radiance/architectures/qwen4exp_fp8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 47: qwenimage21 0.1.0 (/opt/radiance/share/radiance/architectures/qwenimage21.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 48: sdxl 0.1.0 (/opt/radiance/share/radiance/architectures/sdxl.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 49: spark25_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/spark25_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 50: spark25_w8a8 0.1.0 (/opt/radiance/share/radiance/architectures/spark25_w8a8.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 51: unlimitedocr_bf16 0.1.0 (/opt/radiance/share/radiance/architectures/unlimitedocr_bf16.so) -- 0 kernels, 0 schemas, 0 fat binaries, portable
+D loader.cpp:560  plugin 52: libquant 0.2.0 (/opt/radiance/share/radiance/quantizers/libquant.so) -- 0 kernels, 0 schemas, 1 fat binaries, host
+D rad_kbench.cpp:2543  gdn head counts from the container: n_head_k=16 n_head_v=48
+I   draft depth  3 (the container's own; --num-speculative-tokens overrides)
+I sampler: 248320-token vocabulary (248320 this rank), 32 rows, 7760 mask words (30.31 KiB per row)
+D rad_builder.cpp:2731  declare: 0 device band(s) and 46 host band(s) resolved to nothing; run with --debug-graph for the full list
+rad-kbench /models/mini-qwen4exp-2.1.0.rad
+  oracle       libref (host domain)
+  libraries    libavx@0.1.0 libr4d@0.5.0 spechub@0.1.0 libref@0.1.0
+  ops declared 331, seed 20260904
+
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=3 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=3 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  hc_enter               n=256 hc=4 dtype=bf16 M=1                    device   hc_enter_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_enter               n=256 hc=4 dtype=bf16 M=1                    host     avx_hc_enter     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_enter               n=256 hc=4 dtype=bf16 M=2                    device   hc_enter_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_enter               n=256 hc=4 dtype=bf16 M=2                    host     avx_hc_enter     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_enter               n=256 hc=4 dtype=bf16 M=3                    device   hc_enter_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_enter               n=256 hc=4 dtype=bf16 M=3                    host     avx_hc_enter     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=1     device   rope_table_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=1     host     avx_rope_table   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=2     device   rope_table_f32   rel_l2=5.608e-09 max_abs=4.470e-08 max_rel=2.042e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=2     host     avx_rope_table   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=3     device   rope_table_f32   rel_l2=5.608e-09 max_abs=4.470e-08 max_rel=2.042e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  rope_table             rot=64 theta=1e+07 scale=1 dtype=f32 M=3     host     avx_rope_table   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=0 mix=e4m3 M=1 host     avx_hc_read      rel_l2=7.990e-04 max_abs=1.953e-03 max_rel=4.545e-02 tol=6.0e-03 ok
+      per operand: x=7.990e-04 inj=0.000e+00 q=3.820e-04 scale=0.000e+00
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=0 mix=e4m3 M=2 host     avx_hc_read      rel_l2=2.304e-03 max_abs=8.000e+00 max_rel=1.250e-01 tol=3.0e-02 ok
+      per operand: x=1.366e-03 inj=0.000e+00 q=2.304e-03 scale=0.000e+00
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=0 mix=e4m3 M=3 host     avx_hc_read      rel_l2=1.019e-02 max_abs=3.200e+01 max_rel=1.250e-01 tol=3.0e-02 ok
+      per operand: x=1.109e-03 inj=0.000e+00 q=1.019e-02 scale=2.326e-03
+  hc_write               n=256 hc=4 dtype=bf16 M=1                    device   hc_write_bf16    rel_l2=1.211e-03 max_abs=3.125e-02 max_rel=7.692e-03 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_write               n=256 hc=4 dtype=bf16 M=1                    host     avx_hc_write     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_write               n=256 hc=4 dtype=bf16 M=2                    device   hc_write_bf16    rel_l2=8.943e-05 max_abs=3.906e-03 max_rel=7.576e-03 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_write               n=256 hc=4 dtype=bf16 M=2                    host     avx_hc_write     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_write               n=256 hc=4 dtype=bf16 M=3                    device   hc_write_bf16    rel_l2=2.394e-04 max_abs=1.562e-02 max_rel=7.692e-03 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  hc_write               n=256 hc=4 dtype=bf16 M=3                    host     avx_hc_write     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=1       device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=1       host     avx_gemm_nt_q    rel_l2=6.545e-06 max_abs=1.562e-02 max_rel=6.849e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=2       device   gemm_i8a8_nt_m16 rel_l2=1.796e-05 max_abs=6.250e-02 max_rel=1.333e-02 tol=3.0e-02 ok
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=2       host     avx_gemm_nt_q    rel_l2=2.972e-07 max_abs=9.766e-04 max_rel=5.319e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=3       device   gemm_i8a8_nt_m16 rel_l2=5.269e-07 max_abs=1.953e-03 max_rel=7.246e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=16384 K=256 group=128 dtype=i8a8 M=3       host     avx_gemm_nt_q    rel_l2=1.249e-08 max_abs=6.104e-05 max_rel=6.944e-03 tol=3.0e-02 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=1                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=2                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=96 K=256 dtype=bf16 M=3                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gdn_kkt_solve          head_k=128 M=1 chunk=64                      device   gdn_kkt_solve_k128_c64_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_kkt_solve          head_k=128 M=1                               host     avx_gdn_kkt_solve rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_kkt_solve          head_k=128 M=2 chunk=64                      device   gdn_kkt_solve_k128_c64_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_kkt_solve          head_k=128 M=2                               host     avx_gdn_kkt_solve rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_kkt_solve          head_k=128 M=3 chunk=64                      device   gdn_kkt_solve_k128_c64_bf16 rel_l2=1.446e-05 max_abs=1.221e-04 max_rel=7.519e-03 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_kkt_solve          head_k=128 M=3                               host     avx_gdn_kkt_solve rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=1 chunk=64 device   gdn_chunk_scan_k128_v128_c64_bf16 rel_l2=2.468e-03 max_abs=7.812e-03 max_rel=9.909e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=2.468e-03 ht=1.885e-04
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=1    host     avx_gdn_chunk_scan rel_l2=1.095e-05 max_abs=4.883e-04 max_rel=5.682e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=1.095e-05 ht=2.180e-08
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=2 chunk=64 device   gdn_chunk_scan_k128_v128_c64_bf16 rel_l2=2.578e-03 max_abs=1.562e-02 max_rel=9.420e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=2.578e-03 ht=4.795e-04
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=2    host     avx_gdn_chunk_scan rel_l2=3.237e-07 max_abs=1.526e-05 max_rel=6.803e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=3.237e-07 ht=3.437e-08
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=3 chunk=64 device   gdn_chunk_scan_k128_v128_c64_bf16 rel_l2=2.639e-03 max_abs=1.562e-02 max_rel=1.065e+02 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=2.639e-03 ht=6.578e-04
+  gdn_chunk_scan         head_k=128 head_v=128 scale=0.0883883 M=3    host     avx_gdn_chunk_scan rel_l2=8.779e-05 max_abs=3.906e-03 max_rel=4.545e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: o=8.779e-05 ht=4.959e-08
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=1       device   gdn_gated_rmsnorm_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=1       host     avx_gdn_gated_rmsnorm rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=2       device   gdn_gated_rmsnorm_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=2       host     avx_gdn_gated_rmsnorm rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=3       device   gdn_gated_rmsnorm_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_gated_rmsnorm      channels=128 eps=1e-06 act=sigmoid M=3       host     avx_gdn_gated_rmsnorm rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=1   device   gdn_conv_update_w4_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=1   host     avx_gdn_conv_update rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=2   device   gdn_conv_update_w4_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=2   host     avx_gdn_conv_update rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=3   device   gdn_conv_update_w4_h128_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_conv_update        head_k=128 head_v=128 conv_width=4 q_len=3   host     avx_gdn_conv_update rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok
+      per operand: conv_state=0.000e+00 q=0.000e+00 k=0.000e+00 v=0.000e+00
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=1 device   gdn_recurrent_update_k128_v128_bf16_fp32state rel_l2=2.130e-07 max_abs=4.883e-04 max_rel=1.703e-01 tol=2.0e-02 ok
+      per operand: state=2.130e-07 o=0.000e+00
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=1 host     avx_gdn_recurrent_update rel_l2=2.197e-07 max_abs=4.883e-04 max_rel=1.948e+00 tol=2.0e-02 ok
+      per operand: state=2.197e-07 o=9.475e-08
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=2 device   gdn_recurrent_update_k128_v128_bf16_fp32state rel_l2=6.724e-05 max_abs=3.906e-03 max_rel=7.634e-03 tol=2.0e-02 ok
+      per operand: state=2.241e-07 o=6.724e-05
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=2 host     avx_gdn_recurrent_update rel_l2=1.300e-04 max_abs=7.812e-03 max_rel=7.042e-03 tol=2.0e-02 ok
+      per operand: state=2.231e-07 o=1.300e-04
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=3 device   gdn_recurrent_update_k128_v128_bf16_fp32state rel_l2=5.413e-05 max_abs=3.906e-03 max_rel=3.665e-02 tol=2.0e-02 ok
+      per operand: state=2.231e-07 o=5.413e-05
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=sigmoid state_form=anchor q_len=3 host     avx_gdn_recurrent_update rel_l2=8.334e-07 max_abs=6.104e-05 max_rel=7.812e-03 tol=2.0e-02 ok
+      per operand: state=2.402e-07 o=8.334e-07
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=1              device   quant_act_i8g    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=1              host     avx_quant_act_i8g rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=2              device   quant_act_i8g    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=2              host     avx_quant_act_i8g rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=3              device   quant_act_i8g    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  quant_act_i8g          n=6144 group=128 dtype=bf16 M=3              host     avx_quant_act_i8g rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=1        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=1        host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=2        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=2        host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=3        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=6144 group=128 dtype=i8a8 M=3        host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=1 mix=e4m3 M=1 host     avx_hc_read      rel_l2=7.728e-04 max_abs=2.000e+00 max_rel=9.091e-02 tol=3.0e-02 ok
+      per operand: x=5.159e-04 inj=0.000e+00 q=9.857e-05 scale=0.000e+00 rq=7.728e-04 rscale=8.031e-05
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=1 mix=e4m3 M=2 host     avx_hc_read      rel_l2=1.111e-02 max_abs=3.200e+01 max_rel=2.000e-01 tol=3.0e-02 ok
+      per operand: x=1.036e-03 inj=0.000e+00 q=2.587e-03 scale=0.000e+00 rq=1.111e-02 rscale=5.234e-04
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=1 group=128 rotate=1 mix=e4m3 M=3 host     avx_hc_read      rel_l2=3.527e-03 max_abs=8.000e+00 max_rel=1.111e-01 tol=3.0e-02 ok
+      per operand: x=9.272e-04 inj=0.000e+00 q=1.744e-03 scale=0.000e+00 rq=3.527e-03 rscale=1.456e-04
+  gemm_nt                N=16 K=256 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=16 K=256 dtype=bf16 M=1                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=16 K=256 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=16 K=256 dtype=bf16 M=2                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=16 K=256 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=16 K=256 dtype=bf16 M=3                    host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=1    device   router_topk_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=1    host     avx_router_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=2    device   router_topk_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=2    host     avx_router_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=3    device   router_topk_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  router_topk            n_expert=16 top_k=4 norm=1 dtype=bf16 M=3    host     avx_router_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=1        device   moe_scatter_i32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=1        host     avx_moe_scatter  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=2        device   moe_scatter_i32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=2        host     avx_moe_scatter  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=3        device   moe_scatter_i32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_scatter            n_expert=16 top_k=4 expert_base=0 M=3        host     avx_moe_scatter  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=1 device   router_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=1 host     avx_router_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=2 device   router_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=2 host     avx_router_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=3 device   router_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  router_topk_scatter    n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=3 host     avx_router_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00
+  moe_gemm_q             N=1280 K=256 n_expert=16 top_k=4 group=128 a_order=token dtype=w4nl64a8i8h N_odd=1280 K_odd=256 parts=2 a_group=128 M=1 device   moe_gemm_w4a8i8  rel_l2=3.264e-03 max_abs=9.766e-04 max_rel=1.995e+00 tol=3.0e-02 ok
+  moe_gemm_q             N=1280 K=256 n_expert=16 top_k=4 group=128 a_order=token dtype=w4nl64a8i8h N_odd=1280 K_odd=256 parts=2 a_group=128 M=2 device   moe_gemm_w4a8i8  rel_l2=3.251e-03 max_abs=1.953e-03 max_rel=1.163e+01 tol=3.0e-02 ok
+  moe_gemm_q             N=1280 K=256 n_expert=16 top_k=4 group=128 a_order=token dtype=w4nl64a8i8h N_odd=1280 K_odd=256 parts=2 a_group=128 M=3 device   moe_gemm_w4a8i8  rel_l2=3.220e-03 max_abs=1.953e-03 max_rel=2.707e+01 tol=3.0e-02 ok
+  moe_gemm_q             N=256 K=640 n_expert=16 top_k=4 group=128 a_order=sorted dtype=w4nl64a8i8h N_odd=256 K_odd=640 parts=1 a_group=128 M=1 device   moe_gemm_w4a8i8  rel_l2=3.417e-03 max_abs=3.906e-03 max_rel=3.710e+00 tol=3.0e-02 ok
+  moe_gemm_q             N=256 K=640 n_expert=16 top_k=4 group=128 a_order=sorted dtype=w4nl64a8i8h N_odd=256 K_odd=640 parts=1 a_group=128 M=2 device   moe_gemm_w4a8i8  rel_l2=3.326e-03 max_abs=1.953e-03 max_rel=1.439e+00 tol=3.0e-02 ok
+  moe_gemm_q             N=256 K=640 n_expert=16 top_k=4 group=128 a_order=sorted dtype=w4nl64a8i8h N_odd=256 K_odd=640 parts=1 a_group=128 M=3 device   moe_gemm_w4a8i8  rel_l2=3.271e-03 max_abs=3.906e-03 max_rel=3.906e+00 tol=3.0e-02 ok
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=1     device   moe_gather_bf16  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=1     host     avx_moe_gather   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=2     device   moe_gather_bf16  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=2     host     avx_moe_gather   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=3     device   moe_gather_bf16  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  moe_gather             n=256 top_k=4 dtype=bf16 act=sigmoid M=3     host     avx_moe_gather   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=1        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=1        host     avx_gemm_nt_q    rel_l2=7.280e-07 max_abs=4.883e-04 max_rel=4.274e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=2        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=2        host     avx_gemm_nt_q    rel_l2=2.075e-09 max_abs=1.907e-06 max_rel=5.952e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=3        device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=1280 K=256 group=128 dtype=i8a8 M=3        host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=1      device   gated_quant_fp8  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=1      host     avx_gated_quant_fp8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=2      device   gated_quant_fp8  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=2      host     avx_gated_quant_fp8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=3      device   gated_quant_fp8  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gated_quant_fp8        n=640 group=128 dtype=bf16 act=silu M=3      host     avx_gated_quant_fp8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 out_bf16=0.000e+00
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=1         device   gemm_i8a8_nt_m16 rel_l2=7.438e-09 max_abs=1.907e-06 max_rel=6.289e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=1         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=2         device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=2         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=3         device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=256 K=640 group=128 dtype=i8a8 M=3         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=1                     host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=2                     host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1 K=256 dtype=bf16 M=3                     host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=1 device   router_gemm_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=1 host     avx_router_gemm_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=2 device   router_gemm_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=2 host     avx_router_gemm_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=3 device   router_gemm_topk_scatter_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  router_gemm_topk_scatter K=256 n_expert=16 n_local=16 top_k=4 norm=1 dtype=bf16 expert_base=0 M=3 host     avx_router_gemm_topk_scatter rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: logits=0.000e+00 expert_ids=0.000e+00 expert_w=0.000e+00 sorted_tok=0.000e+00 expert_offset=0.000e+00 expert_count=0.000e+00 gate=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=1              device   ngram_ids_i32    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=1              host     avx_ngram_ids    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=2              device   ngram_ids_i32    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=2              host     avx_ngram_ids    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=3              device   ngram_ids_i32    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  ngram_ids              heads=16 ngram=3 eos=248044 M=3              host     avx_ngram_ids    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok
+      per operand: state=0.000e+00 ids=0.000e+00
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=1      device   embed_lookup_q_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=1      host     avx_embed_lookup_q rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=2      device   embed_lookup_q_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=2      host     avx_embed_lookup_q rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=3      device   embed_lookup_q_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup_q         n_embd=160 n_vocab=16896 dtype=bf16 M=3      host     avx_embed_lookup_q rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  cast                   n=2560 from=bf16 to=bf16 M=1                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=2560 from=bf16 to=bf16 M=1                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=2560 from=bf16 to=bf16 M=2                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=2560 from=bf16 to=bf16 M=2                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=2560 from=bf16 to=bf16 M=3                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=2560 from=bf16 to=bf16 M=3                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=1                 host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=2                 host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=1024 K=2560 dtype=bf16 M=3                 host     avx_gemm_nt      rel_l2=1.792e-05 max_abs=9.766e-04 max_rel=5.587e-03 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=1                  host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=2                  host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=256 K=2560 dtype=bf16 M=3                  host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=1   device   ple_gate_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=1   host     avx_ple_gate     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=2   device   ple_gate_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=2   host     avx_ple_gate     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=3   device   ple_gate_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_gate               n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 M=3   host     avx_ple_gate     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: gv=0.000e+00 gvn=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=1     device   ple_conv_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=1     host     avx_ple_conv     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=2     device   ple_conv_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=2     host     avx_ple_conv     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=3     device   ple_conv_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  ple_conv               n=1024 width=4 dilation=3 dtype=bf16 M=3     host     avx_ple_conv     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+      per operand: conv_state=0.000e+00 y=0.000e+00
+  add                    n=1024 dtype=bf16 M=1                        device   add_bf16         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  add                    n=1024 dtype=bf16 M=1                        host     avx_add          rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  add                    n=1024 dtype=bf16 M=2                        device   add_bf16         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  add                    n=1024 dtype=bf16 M=2                        host     avx_add          rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  add                    n=1024 dtype=bf16 M=3                        device   add_bf16         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  add                    n=1024 dtype=bf16 M=3                        host     avx_add          rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=1       device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=1       host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=2       device   gemm_i8a8_nt_m16 rel_l2=2.045e-05 max_abs=6.250e-02 max_rel=5.435e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=2       host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=3       device   gemm_i8a8_nt_m16 rel_l2=5.896e-10 max_abs=1.907e-06 max_rel=6.135e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=12288 K=256 group=128 dtype=i8a8 M=3       host     avx_gemm_nt_q    rel_l2=3.706e-06 max_abs=1.562e-02 max_rel=5.882e-03 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=1         device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=1         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=2         device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=2         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=3         device   gemm_i8a8_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  gemm_nt_q              N=512 K=256 group=128 dtype=i8a8 M=3         host     avx_gemm_nt_q    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=3.0e-02 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=1        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=1        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=2        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=2        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=3        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=256 eps=1e-06 wadd=1 dtype=bf16 M=3        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=24 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=256 n_head=2 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 host     avx_attn_paged   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=1.845e-03 max_abs=9.766e-04 max_rel=1.130e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 host     avx_attn_paged   rel_l2=1.168e-04 max_abs=4.883e-04 max_rel=5.076e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=2.017e-03 max_abs=2.441e-04 max_rel=7.280e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=1 host     avx_attn_paged   rel_l2=8.786e-05 max_abs=1.221e-04 max_rel=4.902e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=9.261e-04 max_abs=1.562e-02 max_rel=1.128e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 host     avx_attn_paged   rel_l2=7.497e-05 max_abs=7.812e-03 max_rel=4.000e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=1.894e-03 max_abs=9.766e-04 max_rel=2.213e+01 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 host     avx_attn_paged   rel_l2=4.637e-05 max_abs=2.441e-04 max_rel=1.681e-02 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=2.012e-03 max_abs=4.883e-04 max_rel=1.500e+01 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=2 host     avx_attn_paged   rel_l2=9.125e-05 max_abs=1.221e-04 max_rel=1.562e-02 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=1.106e-03 max_abs=1.562e-02 max_rel=4.152e-01 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 host     avx_attn_paged   rel_l2=5.309e-07 max_abs=6.104e-05 max_rel=4.184e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=1.922e-03 max_abs=9.766e-04 max_rel=1.397e+01 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 host     avx_attn_paged   rel_l2=6.236e-05 max_abs=2.441e-04 max_rel=7.519e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 splits=0 device   attn_decode_h256_gqa12_bf16kv rel_l2=2.009e-03 max_abs=4.883e-04 max_rel=1.361e+01 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  attn_paged             head_dim=256 gqa=12 causal=1 window=0 n_head=24 block_size=4 max_seqs=256 max_ctx=262144 q_dtype=bf16 kv_dtype=bf16 q_len=3 host     avx_attn_paged   rel_l2=2.867e-05 max_abs=6.104e-05 max_rel=7.752e-03 tol=2.0e-02 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=1 device   kv_store_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=1 host     avx_kv_store     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=2 device   kv_store_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=2 host     avx_kv_store     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=3 device   kv_store_bf16    rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  kv_store               head_dim=256 n_head_kv=2 block_size=4 kv_dtype=bf16 M=3 host     avx_kv_store     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gemm_nt                N=640 K=256 dtype=bf16 M=1 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=640 K=256 dtype=bf16 M=1                   host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=640 K=256 dtype=bf16 M=2 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=640 K=256 dtype=bf16 M=2                   host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=640 K=256 dtype=bf16 M=3 wv=1 sk=0 mb=0 npw=1 nt=1 device   gemm_bf16_nt_m16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  gemm_nt                N=640 K=256 dtype=bf16 M=3                   host     avx_gemm_nt      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=8.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=1        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=1        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=2        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=2        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=3        device   rmsnorm_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rmsnorm                n=128 eps=1e-06 wadd=1 dtype=bf16 M=3        host     avx_rmsnorm      rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=4.0e-03 ok
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=1 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=2 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 device   rope_bf16        rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  rope                   head_dim=128 n_head=4 n_head_kv=0 theta=1e+07 scale=1 mode=imrope rotary_dim=64 sections=11 11 10 M=3 host     avx_rope         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-03 ok  [weights synthesised: not in the container]
+  qsa_work               n=128 ratio=4 ring=7 seqs=8 work=9 dtype=bf16 M=1 host     avx_qsa_work     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: stage=0.000e+00 page=0.000e+00 bpos=0.000e+00 nc=0.000e+00
+  qsa_work               n=128 ratio=4 ring=7 seqs=8 work=9 dtype=bf16 M=2 host     avx_qsa_work     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: stage=0.000e+00 page=0.000e+00 bpos=0.000e+00 nc=0.000e+00
+  qsa_work               n=128 ratio=4 ring=7 seqs=8 work=9 dtype=bf16 M=3 host     avx_qsa_work     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+      per operand: stage=0.000e+00 page=0.000e+00 bpos=0.000e+00 nc=0.000e+00
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=1 device   qsa_block_key_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=1 host     avx_qsa_block_key rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=2 device   qsa_block_key_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=2 host     avx_qsa_block_key rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=3 device   qsa_block_key_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_block_key          n=128 ratio=4 rotary_dim=64 block_size=4 eps=1e-06 theta=1e+07 scale=1 wadd=1 dtype=bf16 mode=imrope sections=11 11 10 M=3 host     avx_qsa_block_key rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok
+  qsa_tail_store         n=128 ratio=4 ring=7 seqs=8 dtype=bf16 M=1   host     avx_qsa_tail_store rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_tail_store         n=128 ratio=4 ring=7 seqs=8 dtype=bf16 M=2   host     avx_qsa_tail_store rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_tail_store         n=128 ratio=4 ring=7 seqs=8 dtype=bf16 M=3   host     avx_qsa_tail_store rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=1 device   qsa_score_bf16   rel_l2=7.469e-08 max_abs=1.431e-06 max_rel=4.668e-05 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=1 host     avx_qsa_score    rel_l2=8.027e-08 max_abs=1.431e-06 max_rel=5.263e-04 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=2 device   qsa_score_bf16   rel_l2=7.643e-08 max_abs=1.431e-06 max_rel=5.552e-05 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=2 host     avx_qsa_score    rel_l2=7.866e-08 max_abs=1.431e-06 max_rel=1.003e-03 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=3 device   qsa_score_bf16   rel_l2=8.139e-08 max_abs=1.907e-06 max_rel=9.183e-05 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_score              n=128 heads=4 blocks=65536 seqs=8 dtype=bf16 M=3 host     avx_qsa_score    rel_l2=7.767e-08 max_abs=1.431e-06 max_rel=6.456e-04 tol=6.0e-03 ok  [weights synthesised: not in the container]
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=1     device   qsa_select_i32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=1     host     avx_qsa_select   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=2     device   qsa_select_i32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=2     host     avx_qsa_select   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=3     device   qsa_select_i32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  qsa_select             blocks=65536 topk=512 ratio=4 seqs=8 M=3     host     avx_qsa_select   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=2.0e-02 ok  [weights synthesised: not in the container]
+      per operand: sel=0.000e+00 nsel=0.000e+00 seqused=0.000e+00
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=0 group=0 rotate=0 mix=e4m3 M=1 host     avx_hc_read      rel_l2=7.322e-04 max_abs=1.953e-03 max_rel=6.707e-02 tol=6.0e-03 ok
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=0 group=0 rotate=0 mix=e4m3 M=2 host     avx_hc_read      rel_l2=9.943e-04 max_abs=1.953e-03 max_rel=1.385e+00 tol=6.0e-03 ok
+  hc_read                n=256 hc=4 lowrank=320 eps=1e-06 dtype=bf16 wadd=1 inject=0 group=0 rotate=0 mix=e4m3 M=3 host     avx_hc_read      rel_l2=7.110e-04 max_abs=1.953e-03 max_rel=1.307e-01 tol=6.0e-03 ok
+  gather_rows            n=256 dtype=bf16 M=1                         device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=256 dtype=bf16 M=1                         host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=256 dtype=bf16 M=2                         device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=256 dtype=bf16 M=2                         host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=256 dtype=bf16 M=3                         device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=256 dtype=bf16 M=3                         host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=1     device   logits_gemm_i8   rel_l2=1.695e-03 max_abs=8.616e-03 max_rel=1.349e+03 tol=8.0e-03 ok
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=1     host     avx_logits_gemm  rel_l2=1.699e-03 max_abs=8.126e-03 max_rel=1.574e+02 tol=8.0e-03 ok
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=2     device   logits_gemm_i8   rel_l2=1.700e-03 max_abs=8.661e-03 max_rel=2.584e+02 tol=8.0e-03 ok
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=2     host     avx_logits_gemm  rel_l2=1.696e-03 max_abs=8.668e-03 max_rel=2.192e+04 tol=8.0e-03 ok
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=3     device   logits_gemm_i8   rel_l2=1.696e-03 max_abs=9.032e-03 max_rel=1.356e+03 tol=8.0e-03 ok
+  logits_gemm            n_vocab=248320 n_embd=256 dtype=bf16 M=3     host     avx_logits_gemm  rel_l2=1.698e-03 max_abs=9.224e-03 max_rel=2.143e+03 tol=8.0e-03 ok
+  gather_rows            n=1024 dtype=bf16 M=1                        device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=1024 dtype=bf16 M=1                        host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=1024 dtype=bf16 M=2                        device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=1024 dtype=bf16 M=2                        host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=1024 dtype=bf16 M=3                        device   gather_rows_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  gather_rows            n=1024 dtype=bf16 M=3                        host     avx_gather_rows  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=1 device   mtp_enter_e4m3   rel_l2=1.175e-03 max_abs=1.562e-02 max_rel=3.333e-01 tol=6.0e-03 ok
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=1 host     avx_mtp_enter    rel_l2=2.483e-03 max_abs=1.562e-02 max_rel=1.067e+00 tol=6.0e-03 ok
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=2 device   mtp_enter_e4m3   rel_l2=1.057e-03 max_abs=3.125e-02 max_rel=6.083e-01 tol=6.0e-03 ok
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=2 host     avx_mtp_enter    rel_l2=2.361e-03 max_abs=1.562e-02 max_rel=4.537e+00 tol=6.0e-03 ok
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=3 device   mtp_enter_e4m3   rel_l2=1.055e-03 max_abs=1.562e-02 max_rel=3.787e-01 tol=6.0e-03 ok
+  mtp_enter              n=256 hc=4 eps=1e-06 dtype=bf16 wadd=1 ngroup=4 fc=e4m3 M=3 host     avx_mtp_enter    rel_l2=2.388e-03 max_abs=1.562e-02 max_rel=3.686e+00 tol=6.0e-03 ok
+  cast                   n=1024 from=bf16 to=bf16 M=1                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=1024 from=bf16 to=bf16 M=1                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=1024 from=bf16 to=bf16 M=2                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=1024 from=bf16 to=bf16 M=2                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=1024 from=bf16 to=bf16 M=3                 device   cast_bf16_bf16   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  cast                   n=1024 from=bf16 to=bf16 M=3                 host     avx_cast         rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  quant_act_i8           n=256 group=128 dtype=bf16 M=1               device   quant_act_i8     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  quant_act_i8           n=256 group=128 dtype=bf16 M=1               host     avx_quant_act_i8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  quant_act_i8           n=256 group=128 dtype=bf16 M=2               device   quant_act_i8     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  quant_act_i8           n=256 group=128 dtype=bf16 M=2               host     avx_quant_act_i8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  quant_act_i8           n=256 group=128 dtype=bf16 M=3               device   quant_act_i8     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  quant_act_i8           n=256 group=128 dtype=bf16 M=3               host     avx_quant_act_i8 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: q=0.000e+00 scale=0.000e+00 asum=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=1 nch=0 pt1=8      device   rowtopk_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=1                  host     avx_row_topk     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=2 nch=0 pt1=8      device   rowtopk_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=2                  host     avx_row_topk     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=3 nch=0 pt1=8      device   rowtopk_bf16     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  row_topk               N=248320 R=8 dtype=bf16 M=3                  host     avx_row_topk     rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok  [weights synthesised: not in the container]
+      per operand: idx=0.000e+00 val=0.000e+00 pairs=0.000e+00
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=1 device   logit_rerank_i8  rel_l2=5.443e-08 max_abs=1.192e-07 max_rel=3.582e-07 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=5.443e-08 pairs=5.443e-08
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=1 host     avx_logit_rerank rel_l2=8.302e-08 max_abs=2.384e-07 max_rel=5.959e-07 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=8.302e-08 pairs=8.302e-08
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=2 device   logit_rerank_i8  rel_l2=8.031e-08 max_abs=1.192e-07 max_rel=6.462e-06 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=8.031e-08 pairs=8.031e-08
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=2 host     avx_logit_rerank rel_l2=1.042e-07 max_abs=2.384e-07 max_rel=3.472e-07 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=1.042e-07 pairs=1.042e-07
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=3 device   logit_rerank_i8  rel_l2=5.084e-08 max_abs=1.192e-07 max_rel=1.418e-06 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=5.084e-08 pairs=5.084e-08
+  logit_rerank           R=8 n_vocab=248320 n_embd=256 vocab_off=0 dtype=bf16 M=3 host     avx_logit_rerank rel_l2=3.590e-08 max_abs=5.960e-08 max_rel=1.269e-06 tol=8.0e-03 ok
+      per operand: idx=0.000e+00 val=3.590e-08 pairs=3.590e-08
+  sample_penalties       n_vocab=248320 M=1                           device   sample_penalties_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_penalties       n_vocab=248320 M=1                           host     avx_sample_penalties rel_l2=1.917e-09 max_abs=9.537e-07 max_rel=1.079e-07 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_penalties       n_vocab=248320 M=2                           device   sample_penalties_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_penalties       n_vocab=248320 M=2                           host     avx_sample_penalties rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_penalties       n_vocab=248320 M=3                           device   sample_penalties_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_penalties       n_vocab=248320 M=3                           host     avx_sample_penalties rel_l2=7.815e-10 max_abs=4.768e-07 max_rel=1.169e-07 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=1                           device   sample_dry_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=1                           host     avx_sample_dry   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=2                           device   sample_dry_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=2                           host     avx_sample_dry   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=3                           device   sample_dry_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_dry             n_vocab=248320 M=3                           host     avx_sample_dry   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=1                           device   sample_ngram_ban_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=1                           host     avx_sample_ngram_ban rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=2                           device   sample_ngram_ban_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=2                           host     avx_sample_ngram_ban rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=3                           device   sample_ngram_ban_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_ngram_ban       n_vocab=248320 M=3                           host     avx_sample_ngram_ban rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=1                           device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=1                           host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=2                           device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=2                           host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=3                           device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=248320 M=3                           host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=1                           device   sample_mask_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=1                           host     avx_sample_mask  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=2                           device   sample_mask_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=2                           host     avx_sample_mask  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=3                           device   sample_mask_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_mask            n_vocab=248320 M=3                           host     avx_sample_mask  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_topk            n_vocab=248320 M=1                           device   sample_topk_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_topk            n_vocab=248320 M=1                           host     avx_sample_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_topk            n_vocab=248320 M=2                           device   sample_topk_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_topk            n_vocab=248320 M=2                           host     avx_sample_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_topk            n_vocab=248320 M=3                           device   sample_topk_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_topk            n_vocab=248320 M=3                           host     avx_sample_topk  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00 pairs=0.000e+00
+  sample_argmax          n_vocab=248320 M=1                           device   sample_argmax_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_argmax          n_vocab=248320 M=1                           host     avx_sample_argmax rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_argmax          n_vocab=248320 M=2                           device   sample_argmax_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_argmax          n_vocab=248320 M=2                           host     avx_sample_argmax rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_argmax          n_vocab=248320 M=3                           device   sample_argmax_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_argmax          n_vocab=248320 M=3                           host     avx_sample_argmax rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_topp            n_cand=1024 M=1                              device   sample_topp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_topp            n_cand=1024 M=1                              host     avx_sample_topp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_topp            n_cand=1024 M=2                              device   sample_topp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_topp            n_cand=1024 M=2                              host     avx_sample_topp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_topp            n_cand=1024 M=3                              device   sample_topp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_topp            n_cand=1024 M=3                              host     avx_sample_topp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=1                              device   sample_minp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=1                              host     avx_sample_minp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=2                              device   sample_minp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=2                              host     avx_sample_minp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=3                              device   sample_minp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_minp            n_cand=1024 M=3                              host     avx_sample_minp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=1                              device   sample_typical_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=1                              host     avx_sample_typical rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=2                              device   sample_typical_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=2                              host     avx_sample_typical rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=3                              device   sample_typical_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_typical         n_cand=1024 M=3                              host     avx_sample_typical rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=1                              device   sample_xtc_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=1                              host     avx_sample_xtc   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=2                              device   sample_xtc_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=2                              host     avx_sample_xtc   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=3                              device   sample_xtc_f32   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_xtc             n_cand=1024 M=3                              host     avx_sample_xtc   rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+      per operand: cand_idx=0.000e+00 cand_val=0.000e+00
+  sample_pick            n_cand=1024 M=1                              device   sample_pick_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_pick            n_cand=1024 M=1                              host     avx_sample_pick  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_pick            n_cand=1024 M=2                              device   sample_pick_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_pick            n_cand=1024 M=2                              host     avx_sample_pick  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_pick            n_cand=1024 M=3                              device   sample_pick_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_pick            n_cand=1024 M=3                              host     avx_sample_pick  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=1                             device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=1                             host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=2                             device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=2                             host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=3                             device   sample_temp_f32  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_temp            n_vocab=1024 M=3                             host     avx_sample_temp  rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-06 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=1                      device   sample_logprobs_f32 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=1                      host     avx_sample_logprobs rel_l2=2.125e-09 max_abs=1.465e-03 max_rel=3.310e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=2                      device   sample_logprobs_f32 rel_l2=1.091e-09 max_abs=9.766e-04 max_rel=1.796e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=2                      host     avx_sample_logprobs rel_l2=1.165e-09 max_abs=9.766e-04 max_rel=1.994e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=3                      device   sample_logprobs_f32 rel_l2=2.239e-10 max_abs=2.441e-04 max_rel=6.125e-08 tol=1.0e-05 ok  [weights synthesised: not in the container]
+  sample_logprobs        n_vocab=248320 k=21 M=3                      host     avx_sample_logprobs rel_l2=1.110e-09 max_abs=9.766e-04 max_rel=2.228e-07 tol=1.0e-05 ok  [weights synthesised: not in the container]
+
+fusions: 10 byte-identical to their declared chain, 0 differ
+
+skipped
+  gated_had_quant_i8g  (no libref kernel: no oracle exists for it)       x27
+  gdn_conv_prep  (operand 'dt_bias' is a weight and the declaration bound none to it) x6
+  gdn_conv_recurrent_update  ('blk.0.ssm_norm.weight' as bf16 does not make the operand 'dt_bias' the reference reads: its plane holds 128 elements and the reader wants 48) x6
+  gemm_nt_q  ('mtp.draft_head.weight' as u2*f16[1x128]-u8[1x128] does not make the operand 'b' the reference reads: its plane holds 63569920 elements and the reader wants 15892480) x6
+  moe_gemm_q  (avx_moe_gemm_q cannot lay out the table 'w' from affine:codes=u4[1x1],scale=fp8_e4m3[1x64],scale.1=f32[*x*],table=f32{1x16}/fwht128: shape this kernel does not serve) x6
+  ngram_hint  (no libref kernel: no oracle exists for it)                x6
+  qk_norm_rope_gate  (no libref kernel: no oracle exists for it)         x18
+
+described differently by the two libraries (not a correctness result)
+  qsa_tail_store  (qsa_tail_store_bf16 and libref describe the same output differently -- 'state': libref says bf16[1,1,7,128], qsa_tail_store_bf16 says bf16[8,1,7,128]) x1
+  qsa_tail_store  (qsa_tail_store_bf16 and libref describe the same output differently -- 'state': libref says bf16[2,1,7,128], qsa_tail_store_bf16 says bf16[8,1,7,128]) x1
+  qsa_tail_store  (qsa_tail_store_bf16 and libref describe the same output differently -- 'state': libref says bf16[3,1,7,128], qsa_tail_store_bf16 says bf16[8,1,7,128]) x1
+  qsa_work  (qsa_work_bf16 and libref describe the same output differently -- 'nc': libref says i32[1], qsa_work_bf16 says i32[8]) x1
+  qsa_work  (qsa_work_bf16 and libref describe the same output differently -- 'nc': libref says i32[2], qsa_work_bf16 says i32[8]) x1
+  qsa_work  (qsa_work_bf16 and libref describe the same output differently -- 'nc': libref says i32[3], qsa_work_bf16 says i32[8]) x1
+
+429 checked, 429 passed, 0 failed, 75 skipped, 6 diverged, 1361 capped. worst rel_l2 = 1.111e-02
+memory: 217 case(s) ran inside guarded allocations, 0 wrote outside one
+104 of 1083 declared kernel row(s) ran; not reached: libavx 189, libr4d 542, spechub 6, libref 242 (--report names them)
+every resolved kernel agrees with libref on this container's bytes
+time: load 0.07 s, draw 4.34 s, launch 1.08 s (libavx 0.08 s, libr4d 0.07 s, libref 0.93 s), compare 0.14 s; 6.40 s wall

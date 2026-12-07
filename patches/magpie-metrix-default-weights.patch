@@ -1,0 +1,26 @@
+diff --git a/Magpie/modes/compare_eval/comparator.py b/Magpie/modes/compare_eval/comparator.py
+index 4a3e8a0..f34770a 100644
+--- a/Magpie/modes/compare_eval/comparator.py
++++ b/Magpie/modes/compare_eval/comparator.py
+@@ -77,7 +77,9 @@ class CompareConfig:
+     # Per-backend scoring weights
+     perf_weights_rocprof: Dict[str, float] = field(default_factory=dict)
+     perf_weights_ncu: Dict[str, float] = field(default_factory=dict)
+-    perf_weights_metrix: Dict[str, float] = field(default_factory=dict)
++    perf_weights_metrix: Dict[str, float] = field(
++        default_factory=lambda: {"duration_ns_total": 1.0}
++    )
+     # Metrics where lower values are better (e.g., duration)
+     perf_lower_is_better: List[str] = field(
+         default_factory=lambda: ["duration_ns_total", "LDS_Conflicts"]
+@@ -286,8 +288,8 @@ class CompareMode:
+             self.config.metrix_config
+             and self.config.metrix_config.get("backend") == "metrix"
+         )
+-        if is_metrix and self.config.perf_weights_metrix:
+-            return self.config.perf_weights_metrix
++        if is_metrix:
++            return self.config.perf_weights_metrix or {"duration_ns_total": 1.0}
+ 
+         if kernel_type == KernelType.CUDA:
+             if self.config.perf_weights_ncu:

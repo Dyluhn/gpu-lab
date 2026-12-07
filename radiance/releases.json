@@ -1,0 +1,18 @@
+{
+  "1.6.0": {"commit": "b068190326fbf1ff60b2316c43d144bdc0350552", "abi": 16, "image": "stilldeadcode/radiance:1.6.0"},
+  "1.7.0": {"commit": "1e968f6e1d86e2544455b00e9e57c09690d9ea10", "abi": 17, "image": "stilldeadcode/radiance:1.7.0"},
+  "1.9.0": {"commit": "685ec5bd858a31e90ba0431e844e3353c8c266fc", "abi": 24, "image": "stilldeadcode/radiance:1.9.0"},
+  "1.10.0": {"commit": "4246a1dd04e7e1bb8c1e9b6da847ea17c27a0f36", "abi": 25, "image": "stilldeadcode/radiance:1.10.0"},
+  "1.11.0": {"commit": "9eaf10da6eea6c1fd0053936adf20ad5a101b7a3", "abi": 26, "image": "stilldeadcode/radiance:1.11.0"},
+  "1.12.0": {"commit": "5a9ce4912bb4ae5315e4a177f9e7d5b10d035766", "abi": 27, "image": "stilldeadcode/radiance:1.12.0"},
+  "1.13.0": {"commit": "6645337f695a96c913b3def0d35b35caeb26a718", "abi": 31, "image": "stilldeadcode/radiance:1.13.0"},
+  "1.14.0": {"commit": "4a61d7296bc5b4fec5932949dac4a2fadf9b61ca", "abi": 31, "image": "stilldeadcode/radiance:1.14.0"},
+  "1.15.0": {"commit": "9ed3ef7a7b1b0580201e40682a464ed555bed8ff", "abi": 32, "image": "stilldeadcode/radiance:1.15.0"},
+  "1.15.1": {"commit": "203064b4877f65fdbc70eca1077e65f4681bad61", "abi": 32, "image": "stilldeadcode/radiance:1.15.1"},
+  "1.16.0": {"commit": "769b4c64a671e4b52c43507e50fba1cf591bd139", "abi": 33, "image": "stilldeadcode/radiance:1.16.0"},
+  "1.17.0": {"commit": "19d4e8fe0e18071b9b6300f15fc4ccf38dc4fa3d", "abi": 35, "image": "stilldeadcode/radiance:1.17.0"},
+  "2.0.0": {"commit": "ddcb9c69bb6c9ff270f8436bd4c059fba88ac6b7", "abi": 39, "image": "stilldeadcode/radiance:2.0.0", "yaml_config_only": true,
+            "removed_flags": ["--prefix-cache-host-mib", "--prefix-cache-disk-mib", "--prefix-cache-dir", "--attn-prefill-fp8"]},
+  "2.1.0": {"commit": "2a2b756371c26f2768b8d129a098df275ace2c73", "abi": 40, "image": "stilldeadcode/radiance:2.1.0", "yaml_config_only": true,
+            "removed_flags": ["--prefix-cache-host-mib", "--prefix-cache-disk-mib", "--prefix-cache-dir", "--attn-prefill-fp8"], "stuck_exit": true}
+}

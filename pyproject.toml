@@ -1,0 +1,38 @@
+# gpu-lab's external Python tools, pinned at their newest releases (TOOLS.md lists each pin).
+# Install: `uv sync --all-groups` creates .venv here. The core of gpu-lab needs only PyYAML;
+# tests that need a missing tool SKIP by name (REQUIREMENTS.md R14).
+# PyPI's "TraceLens" is an unrelated project and PyPI's HTA lags GitHub (0.6.1 renamed its package to traceinsight),
+# so both come from their release tags.
+[project]
+name = "gpu-lab"
+version = "0.3.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pyyaml"]   # safety/lds_check.py reads kernel metadata as YAML
+
+[dependency-groups]
+dev = ["pytest==9.0.3"]
+trace = [
+    "TraceLens @ git+https://github.com/AMD-AGI/TraceLens@v1.1.0",
+    "traceinsight @ git+https://github.com/facebookresearch/HolisticTraceAnalysis@v0.6.1",
+]
+# Kerncap (same IntelliKit tag) is a C++ HSA interceptor that needs hipcc to build, so it is installed inside a
+# ROCm environment, not here.
+counters = [
+    "metrix @ git+https://github.com/AMDResearch/intellikit@v0.1.1#subdirectory=metrix",
+    "linex @ git+https://github.com/AMDResearch/intellikit@v0.1.1#subdirectory=linex",
+]
+tuning = ["kernel_tuner==1.6.0"]
+serving = ["guidellm==0.8.1", "torch"]   # torch listed here only so the CPU source below applies to it
+
+[tool.uv]
+package = false
+
+# GuideLLM (an HTTP load generator) depends on torch; PyPI's default torch wheel drags in ~2.8 GiB of CUDA
+# libraries that are useless on AMD cards. The CPU build is all it needs.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

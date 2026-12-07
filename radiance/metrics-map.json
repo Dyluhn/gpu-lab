@@ -1,0 +1,37 @@
+{
+  "_doc": "radiance's /metrics for bin/gpu-lab-contract: the vLLM names it also exports, plus its own decode-step and draft counters (radiance 2.1.0, read off a live server's /metrics 2026-11-17).",
+  "_prefix_hits": "keep vllm:prefix_cache_hits_total (the default): it counts prompt tokens actually served from the cache. radiance:attn_cached_tokens_total also counts attention matches whose hit was then cut because a hybrid model had no linear-state snapshot there (2026-11-18, 27B: attn 5216 = 4096 served + 1120 cut, hit_cuts.no_snapshot 25), so it would overcount.",
+  "decode_steps": "radiance:engine_steps_decode_total",
+  "decode_step_seconds": "radiance:engine_step_seconds_decode_total",
+  "draft_tokens": "radiance:draft_tokens_total",
+  "draft_accepted": "radiance:draft_accepted_total",
+  "kv_capacity_tokens": "radiance:kv_cache_max_tokens",
+  "_graph": "radiance counts how each step's pass ran in /stats passes, summed over ranks, drafts included (core/runtime/ctx.cpp run_pass, radiance 2.1.0): played from its recorded tape; audited (one in 1024 plays issued live and compared with the tape: the engine's own check, counted as replayed); recorded, or issued_first (a key seen for the first time: decode records on first sight, other phases on the second); issued_unkeyed or issued_refused, eager launch (no key: recording off, a staged pass or an unrecordable one; or a key whose recording was refused). A decode window that crosses no 1024-token context bucket (core/sched/batch.cpp k_bound_tokens) records nothing.",
+  "graph_steps": {
+    "json": "/stats",
+    "sum": [
+      "passes.played",
+      "passes.audited"
+    ]
+  },
+  "graph_recorded": {
+    "json": "/stats",
+    "sum": [
+      "passes.recorded",
+      "passes.issued_first"
+    ]
+  },
+  "graph_passes": {
+    "json": "/stats",
+    "sum": [
+      "passes.played",
+      "passes.audited",
+      "passes.recorded",
+      "passes.issued_unkeyed",
+      "passes.issued_refused",
+      "passes.issued_first"
+    ]
+  },
+  "_link": "link_bytes is left unmapped: /stats link.ar_bytes counts only ops named all_reduce (core/runtime/ctx.cpp OpPlan::billed, radiance 2.1.0), not the fused forms such as ar_rmsnorm_quant_i8 that carry a layer's all-reduce. On the 27B at TP2 it read 10,080 B a decode step at C=1 where 64 layers x 2 all-reduces of the bf16 hidden state move 1,310,720 B (live-27b-gp, 2026-11-19). A projected TP step uses the SOL model's link bytes until radiance counts every collective.",
+  "link_bytes": null
+}

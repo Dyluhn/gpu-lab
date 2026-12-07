@@ -1,0 +1,34 @@
+[
+  [
+    "memcpy",
+    "memcpy|memset|memory_copy|copy_kernel|batchMemOp"
+  ],
+  [
+    "collective",
+    "all_?reduce|all_?gather|reduce_scatter|all_?to_?all|broadcast|rccl|nccl|msccl|cross_device|custom_ar|r4d_ar"
+  ],
+  [
+    "moe",
+    "moe|routing|router|expert|topk_gating|topk_softmax"
+  ],
+  [
+    "attention",
+    "attn|attention|fmha|mha_|paged_?attn|flash_?fwd|flash_?bwd|sdpa|reshape_and_cache|kv_cache|rotary|rope"
+  ],
+  [
+    "gemm",
+    "gemm|gemv|Cijk_|Tensile|rocblas|hipblas|GridwiseGemm|matmul|mul_mat|wvSplit|wvSpltK|triton_(tem|mm)|_mm_|splitk|cublas"
+  ],
+  [
+    "norm",
+    "rms_?norm|layer_?norm|group_?norm|batch_?norm|qk_?norm|fused_add_rms|normalization|\\bnorm\\b|_norm"
+  ],
+  [
+    "elementwise",
+    "elementwise|vectorized|silu|swiglu|gelu|geglu|relu|sigmoid|tanh|soft_?max|triton_(poi|red|per)|quant|dequant|cast|fill|cat|concat|slice|index|gather|scatter|transpose|permute|argmax|sampl|add|mul|sub|div|scale"
+  ],
+  [
+    "other",
+    ".*"
+  ]
+]

@@ -1,0 +1,18 @@
+# The soak tier: half an hour of mixed closed-loop load, watching for drift, KV growth, errors and stuck requests
+# (contract/README.md, "soak"). It holds only the soak section: its other checks are untested here, and a release
+# merges this result with full.yaml's (bin/gpu-lab-contract verdict), which covers them. Schema: contract/README.md.
+contract: 1
+name: soak
+tier: soak
+
+engine:
+  soak:
+    duration_s: 1800
+    concurrency: 16               # requests in flight; each one that ends is replaced by the next of the mix
+    prompt_tokens: [64, 1000, 8000]
+    tokens: [64, 512]
+    windows: 6                    # the first and the last are compared
+    max_throughput_drift: 0.05    # aggregate tok/s, last window >= (1 - this) x first
+    max_itl_drift: 0.10           # p50 inter-token latency, last window <= (1 + this) x first
+    max_kv_growth: 0.02           # KV usage after the last drain minus after the one before (a fraction)
+    settle_s: 60                  # a drain that does not reach 0 running/waiting in this long: requests stuck

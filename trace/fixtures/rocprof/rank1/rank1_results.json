@@ -1,0 +1,211 @@
+{
+  "rocprofiler-sdk-tool": [
+    {
+      "metadata": {
+        "pid": 2001,
+        "init_time": 10050000,
+        "fini_time": 14950000,
+        "node": {
+          "hostname": "fixture-host"
+        },
+        "command": [
+          "vllm",
+          "serve",
+          "fixture-model"
+        ]
+      },
+      "kernel_symbols": [
+        {
+          "kernel_id": 1,
+          "kernel_name": "rms_norm_kernel",
+          "formatted_kernel_name": "rms_norm_kernel",
+          "truncated_kernel_name": "rms_norm_kernel"
+        },
+        {
+          "kernel_id": 2,
+          "kernel_name": "paged_attention_v2_kernel",
+          "formatted_kernel_name": "paged_attention_v2_kernel",
+          "truncated_kernel_name": "paged_attention_v2_kernel"
+        },
+        {
+          "kernel_id": 3,
+          "kernel_name": "dense_gemm_up_proj",
+          "formatted_kernel_name": "dense_gemm_up_proj",
+          "truncated_kernel_name": "dense_gemm_up_proj"
+        },
+        {
+          "kernel_id": 4,
+          "kernel_name": "expert_gemm_kernel",
+          "formatted_kernel_name": "expert_gemm_kernel",
+          "truncated_kernel_name": "expert_gemm_kernel"
+        },
+        {
+          "kernel_id": 5,
+          "kernel_name": "allreduce_rccl_cross_device",
+          "formatted_kernel_name": "allreduce_rccl_cross_device",
+          "truncated_kernel_name": "allreduce_rccl_cross_device"
+        }
+      ],
+      "buffer_records": {
+        "kernel_dispatch": [
+          {
+            "start_timestamp": 10050000,
+            "end_timestamp": 10250000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 1,
+              "dispatch_id": 1,
+              "grid_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          },
+          {
+            "start_timestamp": 10350000,
+            "end_timestamp": 11150000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 2,
+              "dispatch_id": 2,
+              "grid_size": {
+                "x": 128,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 256,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          },
+          {
+            "start_timestamp": 11200000,
+            "end_timestamp": 12200000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 3,
+              "dispatch_id": 3,
+              "grid_size": {
+                "x": 256,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 128,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          },
+          {
+            "start_timestamp": 12300000,
+            "end_timestamp": 14300000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 4,
+              "dispatch_id": 4,
+              "grid_size": {
+                "x": 512,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 256,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          },
+          {
+            "start_timestamp": 14300000,
+            "end_timestamp": 14800000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 5,
+              "dispatch_id": 5,
+              "grid_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          },
+          {
+            "start_timestamp": 14800000,
+            "end_timestamp": 14950000,
+            "stream_id": {
+              "handle": 1
+            },
+            "dispatch_info": {
+              "kernel_id": 1,
+              "dispatch_id": 6,
+              "grid_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "workgroup_size": {
+                "x": 64,
+                "y": 1,
+                "z": 1
+              },
+              "agent_id": {
+                "handle": 11
+              }
+            }
+          }
+        ],
+        "memory_copy": [
+          {
+            "start_timestamp": 11800000,
+            "end_timestamp": 12400000,
+            "kind": "h2d",
+            "operation": "expert_gather",
+            "stream_id": {
+              "handle": 2
+            }
+          }
+        ],
+        "hip_api": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# SYNTHETIC: truncate the first real embed_lookup case before its verdict.
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00

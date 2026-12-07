@@ -1,0 +1,7 @@
+Start_Timestamp,End_Timestamp,Kernel_Name,Stream_Id
+10050000,10250000,rms_norm_kernel,1
+10350000,11150000,paged_attention_v2_kernel,1
+11200000,12200000,dense_gemm_up_proj,1
+12300000,14300000,expert_gemm_kernel,1
+14300000,14800000,allreduce_rccl_cross_device,1
+14800000,14950000,rms_norm_kernel,1

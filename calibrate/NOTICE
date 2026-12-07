@@ -1,0 +1,7 @@
+wmmapeak.hip is derived from radiance 1.9.0, libr4d/isa/wmmapeak.hip,
+upstream commit 685ec5b, licensed under Apache-2.0 (see LICENSE).
+Origin: https://codeberg.org/StillDeadcode/radiance, libr4d/isa/wmmapeak.hip.
+Modifications: added the fp16 WMMA path, an RDNA 3 (gfx11) path without fp8,
+structured RESULT/SKIP lines, HIP error checking, visibility validation, and sensor snapshots.
+The upstream LICENSE text is copied from the radiance 1.9.0 source root.
+The other benchmarks and driver were written for gpu-lab.

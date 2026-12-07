@@ -1,0 +1,1 @@
+{"architectures": ["DenseFixture"], "model_type": "dense_fixture", "quantization_config": {"quant_method": "exl3", "bits": 5.25}}

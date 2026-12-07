@@ -1,0 +1,12 @@
+I load: 24.20 GiB of 27.23 GiB read, 2.0 GB/s, at container offset 25998090240
+I load: one pass over the container, 27.23 GiB read in 14.8 s (2.0 GB/s) for 2 rank(s); 14.7 s of that was the disk (2.0 GB/s)
+I load: 1764 weight(s), 23.96 GiB of planes, rearranged for their kernels by 10 worker(s) behind the read, 1.20 GiB held at most; done 14.8 s after the read began
+I load: 2624 weights, 28.09 GiB placed from 27.23 GiB of container read
+I chunk geometry: quantum 64 (attn block 16, state chunk 64), checkpoint interval 2048, max_tok 2048 -> prefill chunks of at most 2048
+I prefix resume: exact -- a hit resumes only where an idle server's cold prefill of the same prompt starts a chunk (every 2048 tokens) and a prompt's tail snapshot is taken where its last chunk starts, so the hit recomputes the cold run's own chunks and answers bit-identically; a turn re-prefills up to one chunk more than --prefix-resume nearest
+E[0] vram_kv does not fit its fixed costs:
+  linear/conv state    2.29 GiB  (32 sequences)
+  vram_kv            608.00 MiB
+  short by             1.70 GiB
+Lower --max-num-seqs, or give the cache more of the card: a smaller --gpu-headroom-mib, a larger --gpu-memory-mib, or a larger --host-pool-mib. The engine will not shrink one of them for you (spec §6).
+I STARTUP REPORT -- radiance 2.1.0 -- STARTUP STOPPED; this is what it had resolved when it did

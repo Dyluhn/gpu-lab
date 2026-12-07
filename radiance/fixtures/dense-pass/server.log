@@ -1,0 +1,28 @@
+# fixture: a dense model's startup report written from radiance v1.9.0's format strings (core/mem/vram_budget.cpp,
+# core/place/mover.cpp), not a captured log: no expert plane, an empty expert slab, and /stats without "experts"
+I VRAM budget, per card:
+  card total          31.86 GiB
+  already held       812.00 MiB   measured: driver context, code objects, anything else resident
+  driver drift        16.00 MiB   what that moves by after it is read: kept free
+  activation arena   988.89 MiB   computed from the buffer plan
+  step staging        85.56 MiB   the step batch's block tables and media staging, and the
+                                  KV tiers' copy staging
+  hardware queues    133.45 MiB   4 a card at 33.36 MiB each, measured: the engine's streams
+  expert prefetch           0 B   the next-layer prefetch's ring of expert units and buffers
+  --gpu-headroom-mib  96.00 MiB   left unclaimed on purpose
+  ------------------------------
+  claimable           29.80 GiB
+  static weights      13.70 GiB   off the top: every rank's own shard, and not a share of anything
+  ------------------------------
+  elastic             16.10 GiB   no lender: the experts first, the cache at least one full-length sequence
+    experts                 0 B   0% of it -- a dense model, so there is no expert plane for this share to fill and the
+                                  cache took everything it could address
+    kv cache          16.10 GiB   100% of it
+  ==============================
+  vram_weights        13.70 GiB   static + experts
+  vram_kv             16.10 GiB   the cache's share
+  unclaimed           96.00 MiB   the headroom, the unusable above, and what MiB rounding
+                                  could not place
+
+I[0] mover: 0 slab slots (0 shadow, 0 more kept free out of a loan), 0 pinned pool slots, 13.70 GiB static vram
+I[1] mover: 0 slab slots (0 shadow, 0 more kept free out of a loan), 0 pinned pool slots, 13.70 GiB static vram

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+PY="${REPO_ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3   # gpu-lab's env first: another venv's python3 may come earlier on PATH
+export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH}"
+export GPU_LAB_VENV="${GPU_LAB_VENV:-${REPO_ROOT}/.venv}"
+exec "${GPU_LAB_PYTHON:-$PY}" "${REPO_ROOT}/safety/rdna4_exit.py" "$@"

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="${ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3   # gpu-lab's env first: another venv's python3 may come earlier on PATH
+export PYTHONPATH="${ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
+exec "${GPU_LAB_PYTHON:-$PY}" -m tuning.compile_search "$@"

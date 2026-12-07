@@ -1,0 +1,20 @@
+# fixture: an MoE model's startup report on a card with a lot already resident, written from radiance's VRAM-budget
+# format (core/mem/vram_budget.cpp prints every size through one helper that picks B / KiB / MiB / GiB / TiB), not a
+# captured log: "already held" over 1 GiB prints in GiB; the expert and KV shares under 1 GiB print in MiB
+I VRAM budget, per card:
+  card total          31.86 GiB
+  already held         1.25 GiB   measured: driver context, code objects, anything else resident
+  driver drift        16.00 MiB   what that moves by after it is read: kept free
+  activation arena   988.89 MiB   computed from the buffer plan
+  expert prefetch     64.00 KiB   the next-layer prefetch's ring of expert units and buffers
+  --gpu-headroom-mib  96.00 MiB   left unclaimed on purpose
+  ------------------------------
+  claimable           28.00 GiB
+  static weights      26.50 GiB   off the top: every rank's own shard, and not a share of anything
+  ------------------------------
+  elastic              1.50 GiB   the experts first, the cache at least one full-length sequence
+    experts          640.00 MiB   42% of it
+    kv cache         900.00 MiB   58% of it
+  ==============================
+
+I[0] mover: 120 slab slots (8 shadow, 4 more kept free out of a loan), 512 pinned pool slots, 26.50 GiB static vram

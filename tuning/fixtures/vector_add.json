@@ -1,0 +1,8 @@
+{
+  "source": "vector_add.hip",
+  "compile_command": ["hipcc", "--genco", "-DBLOCK_SIZE={BLOCK_SIZE}", "{source}", "-o", "{output}"],
+  "parameters": {"BLOCK_SIZE": [32, 64, 128, 2048]},
+  "constraints": ["BLOCK_SIZE <= 1024", "BLOCK_SIZE % 32 == 0"],
+  "max_lds_bytes": 65536,
+  "dynamic_lds_bytes": 0
+}

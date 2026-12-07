@@ -1,0 +1,3 @@
+# Fixtures are test data and must be committed, whatever a global ignore file says (*.log is a common entry:
+# dense-pass/server.log was left out of git by one, so a clean checkout failed the dense-model test).
+!*.log

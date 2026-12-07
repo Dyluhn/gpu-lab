@@ -1,0 +1,34 @@
+I device: AQL backend, 1 device(s) [0:gfx1201]
+W kernel plugin 'libhalo' has no device code for device 0: the fat binary has code objects for [gfx1151] and this card runs [gfx1201, gfx12-generic]. Its 487 device kernel(s) are left out of selection here.
+I plugin 'libhalo' declines this machine and is not loaded
+W kernel plugin 'libr3d' has no device code for device 0: the fat binary has code objects for [gfx1151, gfx11-generic] and this card runs [gfx1201, gfx12-generic]. Its 123 device kernel(s) are left out of selection here.
+I plugin 'libr3d' declines this machine and is not loaded
+I   encoder pass 2048 patches (--mm-max-patches)
+I   draft depth  3 (the container's own; --num-speculative-tokens overrides)
+I   max_seqs     32 (--max-seqs)
+I sampler: 248320-token vocabulary (248320 this rank), 128 rows, 7760 mask words (30.31 KiB per row)
+rad-kbench /models/qwen3.8-27b-iq8r-rtn.rad
+  oracle       libref (host domain)
+  libraries    libavx@0.1.0 libr4d@0.5.0 spechub@0.1.0 libref@0.1.0
+  ops declared 1328, seed 20260904
+
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=32 oracle refused: shape this kernel does not serve
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=32 oracle refused: shape this kernel does not serve
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=64 oracle refused: shape this kernel does not serve
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=64 oracle refused: shape this kernel does not serve
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=128 oracle refused: shape this kernel does not serve
+  gdn_recurrent_update   head_k=128 head_v=128 n_head_v=48 scale=0.0883883 eps=1e-06 act=silu state_form=anchor q_len=128 oracle refused: shape this kernel does not serve
+
+timing: 326 case(s) timed, 167 of the 167 on the device behind a gate
+  device: AMD Radeon AI PRO R9700 (gfx1201), the aql backend
+  cold: each launch reads its weights, weight tables and inputs of 8.00 MiB or more from one of a set of copies spanning 256.00 MiB, so from memory; smaller inputs stay warm, as the previous op leaves them; in-place operands are restored before every launch and the restores' own time subtracted
+  launch floor: 2.19 us a launch back to back in a batch, 5.12 us alone between two events (the backend's own 4-byte fill, the cheapest kernel a tool can launch); a batch lasts at least 1000 us
+  read bandwidth (ranged copies into a 1 MiB ring, so the writes stay in the cache), warm / cold: 4.00 MiB 257 / 256 GB/s; 16.00 MiB 1464 / 452 GB/s; 64.00 MiB 1843 / 623 GB/s; 256.00 MiB 666 / 662 GB/s
+  clock: 3393 MHz averaged graphics clock after a 2000 ms warm-up (gpu_metrics); on under the warm-up's load, binding throughout and not counted: TEMP_HOTSPOT; a batch during which another throttler came on is repeated
+
+326 checked, 326 passed, 0 failed, 6 skipped, 0 diverged, 10696 capped. worst rel_l2 = 3.440e-03
+memory: 167 case(s) ran inside guarded allocations, 0 wrote outside one
+19 of 1088 declared kernel row(s) ran; not reached: libavx 234, libr4d 582, spechub 6, libref 247 (--report names them)
+every resolved kernel agrees with libref on this container's bytes
+report written to /out/bench.md (326 row(s))
+time: load 0.33 s, draw 106.99 s, launch 25.31 s (libavx 5.01 s, libr4d 0.25 s, libref 20.05 s), compare 41.06 s, timing 54.94 s; 202.21 s wall

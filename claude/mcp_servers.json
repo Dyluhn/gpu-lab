@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "hip-compiler-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/hip-compiler-mcp",
+      "args": [],
+      "env": {
+        "PATH": "${ROCM_PATH}/bin:${GPU_LAB_VENV}/bin:/usr/local/bin:/usr/bin:/bin",
+        "HIP_PATH": "${ROCM_PATH}",
+        "ROCM_PATH": "${ROCM_PATH}"
+      }
+    },
+    "hip-docs-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/hip-docs-mcp",
+      "args": [],
+      "env": {}
+    },
+    "rocminfo-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/rocminfo-mcp",
+      "args": [],
+      "env": {
+        "PATH": "${ROCM_PATH}/bin:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    "uprof-profiler-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/uprof-profiler-mcp",
+      "args": [],
+      "env": {
+        "INTELLIKIT_UPROF_CLI": "/opt/AMDuProf_5.3-521/bin/AMDuProfCLI"
+      }
+    },
+    "metrix-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/metrix-mcp",
+      "args": [],
+      "env": {
+        "PATH": "${ROCM_PATH}/bin:${GPU_LAB_VENV}/bin:/usr/bin:/bin"
+      }
+    },
+    "linex-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/linex-mcp",
+      "args": [],
+      "env": {
+        "PATH": "${ROCM_PATH}/bin:${GPU_LAB_VENV}/bin:/usr/bin:/bin"
+      }
+    },
+    "kerncap-mcp": {
+      "command": "${GPU_LAB_VENV}/bin/kerncap-mcp",
+      "args": [],
+      "env": {
+        "PATH": "${ROCM_PATH}/bin:${GPU_LAB_VENV}/bin:/usr/bin:/bin"
+      }
+    }
+  }
+}

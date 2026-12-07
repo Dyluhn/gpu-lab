@@ -1,0 +1,10 @@
+{
+  "_doc": "Metrics map for the fake server: the vLLM defaults plus its decode-step, graph-step, graph-recording, draft and KV-capacity series.",
+  "decode_steps": "fake:decode_steps_total",
+  "decode_step_seconds": "fake:decode_step_seconds_total",
+  "draft_tokens": "fake:draft_tokens_total",
+  "draft_accepted": "fake:draft_accepted_total",
+  "kv_capacity_tokens": "fake:kv_cache_max_tokens",
+  "graph_steps": "fake:graph_steps_total",
+  "graph_recorded": "fake:graph_recorded_total"
+}

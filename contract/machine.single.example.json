@@ -1,0 +1,113 @@
+{
+  "_comment": "PLACEHOLDER single-GPU / APU machine calibration template for bin/gpu-lab-contract --machine and bin/sol-model. Replace the placeholder PCI address (0000:01:00.0) and placeholder ceiling numbers by running bin/calibrate on your hardware before judging efficiency. Single-GPU machines have no link_gbps entry.",
+  "calibration": {
+    "_comment": "PLACEHOLDER values only; every ceiling requires value, measured_at, method, and commit provenance.",
+    "stream_gbps": {
+      "value": 500.0,
+      "measured_at": "1970-01-01T00:00:00Z",
+      "method": "placeholder: run bin/calibrate",
+      "commit": "0000000"
+    },
+    "matrix_tflops": {
+      "fp16": {
+        "value": 100.0,
+        "measured_at": "1970-01-01T00:00:00Z",
+        "method": "placeholder: run bin/calibrate",
+        "commit": "0000000"
+      },
+      "bf16": {
+        "value": 100.0,
+        "measured_at": "1970-01-01T00:00:00Z",
+        "method": "placeholder: run bin/calibrate",
+        "commit": "0000000"
+      },
+      "fp8": {
+        "value": 200.0,
+        "measured_at": "1970-01-01T00:00:00Z",
+        "method": "placeholder: run bin/calibrate",
+        "commit": "0000000"
+      },
+      "iu8": {
+        "value": 200.0,
+        "measured_at": "1970-01-01T00:00:00Z",
+        "method": "placeholder: run bin/calibrate",
+        "commit": "0000000"
+      }
+    },
+    "dispatch_us": {
+      "value": 5.0,
+      "measured_at": "1970-01-01T00:00:00Z",
+      "method": "placeholder: run bin/calibrate",
+      "commit": "0000000"
+    },
+    "graph_dispatch_us": {
+      "value": 2.0,
+      "measured_at": "1970-01-01T00:00:00Z",
+      "method": "placeholder: run bin/calibrate",
+      "commit": "0000000"
+    },
+    "host_to_device_gbps": {
+      "value": 20.0,
+      "measured_at": "1970-01-01T00:00:00Z",
+      "method": "placeholder: run bin/calibrate",
+      "commit": "0000000"
+    }
+  },
+  "calibration_cards": {
+    "cards": {
+      "0000:01:00.0": {
+        "stream_gbps": {
+          "value": 500.0,
+          "measured_at": "1970-01-01T00:00:00Z",
+          "method": "placeholder: run bin/calibrate",
+          "commit": "0000000"
+        },
+        "matrix_tflops": {
+          "fp16": {
+            "value": 100.0,
+            "measured_at": "1970-01-01T00:00:00Z",
+            "method": "placeholder: run bin/calibrate",
+            "commit": "0000000"
+          },
+          "bf16": {
+            "value": 100.0,
+            "measured_at": "1970-01-01T00:00:00Z",
+            "method": "placeholder: run bin/calibrate",
+            "commit": "0000000"
+          },
+          "fp8": {
+            "value": 200.0,
+            "measured_at": "1970-01-01T00:00:00Z",
+            "method": "placeholder: run bin/calibrate",
+            "commit": "0000000"
+          },
+          "iu8": {
+            "value": 200.0,
+            "measured_at": "1970-01-01T00:00:00Z",
+            "method": "placeholder: run bin/calibrate",
+            "commit": "0000000"
+          }
+        },
+        "dispatch_us": {
+          "value": 5.0,
+          "measured_at": "1970-01-01T00:00:00Z",
+          "method": "placeholder: run bin/calibrate",
+          "commit": "0000000"
+        },
+        "graph_dispatch_us": {
+          "value": 2.0,
+          "measured_at": "1970-01-01T00:00:00Z",
+          "method": "placeholder: run bin/calibrate",
+          "commit": "0000000"
+        },
+        "host_to_device_gbps": {
+          "value": 20.0,
+          "measured_at": "1970-01-01T00:00:00Z",
+          "method": "placeholder: run bin/calibrate",
+          "commit": "0000000"
+        }
+      }
+    },
+    "pairs": {}
+  }
+}

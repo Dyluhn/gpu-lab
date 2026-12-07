@@ -1,0 +1,11 @@
+Start_Timestamp,End_Timestamp,Kernel_Name,Expected_Category
+0,100000,Cijk_Ailk_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_M,gemm
+100000,200000,wvSplitK_hf_sml_,gemm
+200000,300000,triton_mm_0,gemm
+300000,400000,paged_attention_v2_kernel,attention
+400000,500000,fused_moe_kernel,moe
+500000,600000,topk_softmax,moe
+600000,700000,rcclDevKernel_AllReduce_Sum_f16_RING_LL,collective
+700000,800000,triton_poi_fused_add_rms_norm_0,norm-elementwise
+800000,900000,Memcpy HtoD,copy-memset
+900000,901000,unclassified_kernel,other

@@ -1,0 +1,10 @@
+Start_Timestamp,End_Timestamp,Kernel_Name,Expected_Category
+0,100000,mul_mat_q,gemm
+100000,200000,mul_mat_vec_q,gemm
+200000,300000,flash_attn_ext,attention
+300000,400000,rms_norm_f32,norm-elementwise
+400000,500000,rope_f32,attention
+500000,600000,silu_f32,norm-elementwise
+600000,700000,soft_max_f32,sampling
+700000,800000,hipMemcpyAsync,copy-memset
+800000,801000,unclassified_kernel,other

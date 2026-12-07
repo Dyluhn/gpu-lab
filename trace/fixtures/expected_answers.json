@@ -1,0 +1,81 @@
+{
+  "schema_info": {
+    "rocprofv3_csv": {
+      "source": "AMD ROCm rocprofv3 --kernel-trace --memory-copy-trace --output-format csv",
+      "timestamp_units": "nanoseconds (ns)",
+      "fields": [
+        "Start_Timestamp",
+        "End_Timestamp",
+        "Kernel_Name / Direction",
+        "Stream_Id"
+      ]
+    },
+    "rocprofv3_json": {
+      "source": "AMD ROCm rocprofiler-sdk JSON schema (TraceLens RocprofParser)",
+      "timestamp_units": "nanoseconds (ns)",
+      "root_key": "rocprofiler-sdk-tool"
+    },
+    "torch_profiler": {
+      "source": "PyTorch Kineto / Chrome Trace Event Format (HTA & TraceLens PftraceParser)",
+      "timestamp_units": "microseconds (us)",
+      "root_key": "traceEvents"
+    }
+  },
+  "ranks": {
+    "0": {
+      "rank": 0,
+      "world_size": 2,
+      "base_timestamp_ns": 10000000,
+      "base_timestamp_us": 10000.0,
+      "span_us": 4800.0,
+      "span_ms": 4.8,
+      "sum_duration_us": 4650.0,
+      "busy_us": 4650.0,
+      "busy_ms": 4.65,
+      "overlap_us": 0.0,
+      "idle_us": 150.0,
+      "idle_ms": 0.15,
+      "busy_pct": 96.875,
+      "categories_ms": {
+        "collective": 0.5,
+        "attention": 0.8,
+        "gemm": 1.0,
+        "copy-memset": 0.0,
+        "moe": 2.0,
+        "norm-elementwise": 0.35
+      },
+      "events_count": 6
+    },
+    "1": {
+      "rank": 1,
+      "world_size": 2,
+      "base_timestamp_ns": 10050000,
+      "base_timestamp_us": 10050.0,
+      "rank_clock_offset_us": 50.0,
+      "span_us": 4900.0,
+      "span_ms": 4.9,
+      "sum_duration_us": 5250.0,
+      "busy_us": 4750.0,
+      "busy_ms": 4.75,
+      "overlap_us": 500.0,
+      "overlap_details": {
+        "dense_gemm_overlap_us": 400.0,
+        "stream1_idle_stream2_active_us": 100.0,
+        "expert_gemm_overlap_us": 100.0,
+        "total_concurrent_us": 500.0
+      },
+      "idle_us": 150.0,
+      "idle_ms": 0.15,
+      "busy_pct": 96.93877551020408,
+      "categories_ms": {
+        "collective": 0.5,
+        "attention": 0.8,
+        "gemm": 1.0,
+        "copy-memset": 0.6,
+        "moe": 2.0,
+        "norm-elementwise": 0.35
+      },
+      "events_count": 7
+    }
+  }
+}

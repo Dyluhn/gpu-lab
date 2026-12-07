@@ -1,0 +1,25 @@
+# Supply target values before running a benchmark sweep.
+version: 1
+model: null
+endpoint: null
+output_dir: null
+sweep_grid:
+  batch_sizes: [1, 2, 4, 8, 16, 32]
+  context_lengths: [128, 512, 1024, 2048, 4096]
+  decode_tokens: [128]
+  tp_sizes: [1, 2]
+focus_profiles:
+  single_stream_decode_latency:
+    description: "Measure TTFT and per-token decode latency at batch 1"
+    batch_size: 1
+    context_lengths: [128, 512, 2048]
+    decode_tokens: 128
+    ordering: "ABAB"
+    rounds: 3
+  throughput_saturation:
+    description: "Evaluate scaling under batch saturation"
+    batch_sizes: [4, 8, 16, 32]
+    context_lengths: [512]
+    decode_tokens: 128
+    ordering: "ABAB"
+    rounds: 2

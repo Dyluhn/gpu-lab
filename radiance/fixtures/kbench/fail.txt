@@ -1,0 +1,12 @@
+# SYNTHETIC: mark embed_lookup device M=1 FAIL and update verdict totals; case lines derived from mini-2.1.0-card.txt.
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 FAIL rel_l2 exceeds tolerance
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=4 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=4 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+
+fusions: 1 byte-identical to their declared chain, 0 differ
+
+6 checked, 5 passed, 1 failed, 0 skipped, 0 diverged, 0 capped
+memory: 3 case(s) ran inside guarded allocations, 0 wrote outside one

@@ -1,0 +1,12 @@
+# SYNTHETIC: one fusion differs from its declared chain; case lines derived from mini-2.1.0-card.txt.
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=1 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=2 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=4 device   embed_lookup_bf16 rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+  embed_lookup           n_embd=256 n_vocab=248320 dtype=bf16 vocab_offset=0 M=4 host     avx_embed_lookup rel_l2=0.000e+00 max_abs=0.000e+00 max_rel=0.000e+00 tol=0.0e+00 ok
+
+fusions: 0 byte-identical to their declared chain, 1 differ
+
+6 checked, 6 passed, 0 failed, 0 skipped, 0 diverged, 0 capped
+memory: 3 case(s) ran inside guarded allocations, 0 wrote outside one

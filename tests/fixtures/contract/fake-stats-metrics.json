@@ -1,0 +1,11 @@
+{
+  "_doc": "Metrics map for the fake server read the way radiance's is (radiance/metrics-map.json): graph counters summed from /stats passes, link bytes from /stats link.",
+  "decode_steps": "fake:decode_steps_total",
+  "decode_step_seconds": "fake:decode_step_seconds_total",
+  "kv_capacity_tokens": "fake:kv_cache_max_tokens",
+  "graph_steps": {"json": "/stats", "sum": ["passes.played", "passes.audited"]},
+  "graph_recorded": {"json": "/stats", "sum": ["passes.recorded", "passes.issued_first"]},
+  "graph_passes": {"json": "/stats", "sum": ["passes.played", "passes.audited", "passes.recorded",
+                                             "passes.issued_unkeyed", "passes.issued_refused", "passes.issued_first"]},
+  "link_bytes": {"json": "/stats", "sum": ["link.ar_bytes"]}
+}

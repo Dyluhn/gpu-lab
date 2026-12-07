@@ -1,0 +1,21 @@
+# exllamav3 v1.6.7: add $ROCM_PATH/include to the extension's include dirs when ROCM_PATH is set (gpu-lab).
+#
+diff --git a/setup.py b/setup.py
+index 7e1bb102..4a1b2ee3 100644
+--- a/setup.py
++++ b/setup.py
+@@ -86,6 +86,14 @@ setup_kwargs = (
+                 extension_name,
+                 sources,
+                 extra_compile_args=extra_compile_args,
++                include_dirs=[
++                    sources_dir,
++                    *(
++                        [os.path.join(os.environ["ROCM_PATH"], "include")]
++                        if "ROCM_PATH" in os.environ
++                        else []
++                    ),
++                ],
+                 libraries=libraries,
+             )
+         ],

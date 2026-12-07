@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# gpu-lab-contract: measure an OpenAI-compatible server against a serving contract (contract/README.md).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PY="${ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3
+export PYTHONPATH="${ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
+exec "${GPU_LAB_PYTHON:-$PY}" -m contract.engine.runner "$@"

@@ -1,0 +1,65 @@
+# A small contract for the controls (tests/test_contract_controls.py): every check, few points, short runs, sized
+# for the fake server (max model length 1024, max-num-seqs 6). Bars sit well below what the clean fake measures
+# against the tests' stub floor (0.9 x the fake's own step time) and well above what each fault leaves.
+contract: 1
+name: test
+tier: fast
+
+engine:
+  decode:
+    concurrency: [1, 2, 4, max]
+    prompt_tokens: 64
+    tokens: 40
+    warm_tokens: 8
+    min_efficiency: 0.6
+    cliff_points: 0.25
+    throughput_drop: 0.05
+    p99_over_p50: 6.0
+    graph: {min_fraction: 1.0, max_recorded: 0.05}
+  spec:
+    concurrency: [1, 2]
+    min_efficiency: 0.6
+    cliff_points: 0.25
+    throughput_drop: 0.05
+  context:
+    lengths: [1, 200, max]
+    model_edges: true
+    tokens: 24
+    min_efficiency: 0.6
+    cliff_points: 0.25
+  prefill:
+    lengths: [1, 17, 64, 65, 300]
+    min_efficiency: 0.5
+    cliff_points: 0.25
+    beside_decode: {decoders: 2, prompt_tokens: 800, max_itl_ratio: 1.6}
+  cache:
+    prefix_tokens: 256
+    max_hit_ttft_ratio: 0.5
+    evict_prefixes: 0
+  invariance:
+    batch: [2, 4]
+    tokens: 24
+    tie_nats: 0.1
+    max_logprob_delta: 0.05
+  preemption: {requests: 4, prompt_tokens: 100, tokens: 40, tie_nats: 0.1, max_logprob_delta: 0.15,
+               max_kv_tokens: 4096}   # 4 x 100 prompts outgrow a fake of 30 KV blocks (480 tokens) decoding
+  determinism: {repeats: 2, tokens: 16}
+  features: [completions, chat, max_tokens, stop, n, logprobs, chat_logprobs, seed, stream, stream_usage, utf8,
+             json_schema, tools]
+  cancel: {streams: 3, rounds: 2, settle_s: 0.5}
+  soak:                     # seconds, not the soak tier's half hour; drift bars wide for a loaded test machine
+    duration_s: 1.5
+    concurrency: 3
+    prompt_tokens: [16, 64]
+    tokens: [8, 24]
+    windows: 3
+    max_throughput_drift: 0.3
+    max_itl_drift: 0.3
+    max_kv_growth: 0.02
+    settle_s: 0.5
+
+kernel:
+  m_points: [1, 2]
+  spec_concurrency: [1]
+  min_efficiency: 0.6
+  bench_flush_mib: 1024

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "deviceProperties": [
+    {
+      "id": 1,
+      "name": "AMD Radeon RX 9070 XT",
+      "totalGlobalMem": 17163091968
+    }
+  ],
+  "distributedInfo": {
+    "rank": 1,
+    "world_size": 2
+  },
+  "traceEvents": [
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "ProfilerStep#1",
+      "ts": 9550,
+      "dur": 5500,
+      "pid": 100,
+      "tid": 1,
+      "args": {}
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::rms_norm",
+      "ts": 9850,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "rms_norm_kernel",
+      "ts": 10050,
+      "dur": 200,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 1,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "vllm::paged_attention_v2",
+      "ts": 10150,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 2
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "paged_attention_v2_kernel",
+      "ts": 10350,
+      "dur": 800,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 2,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::linear",
+      "ts": 11050,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 3
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "dense_gemm_up_proj",
+      "ts": 11200,
+      "dur": 1000,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 3,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "vllm::expert_gather",
+      "ts": 11700,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 7
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "gpu_memcpy",
+      "name": "Memcpy HtoD (expert_gather)",
+      "ts": 11800,
+      "dur": 600,
+      "pid": 0,
+      "tid": 2,
+      "args": {
+        "stream": 2,
+        "correlation": 7,
+        "device": 1,
+        "kind": "HtoD",
+        "bytes": 1048576
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "ops::expert_gemm",
+      "ts": 12200,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 4
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "expert_gemm_kernel",
+      "ts": 12300,
+      "dur": 2000,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 4,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "torch.distributed::all_reduce",
+      "ts": 14200,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 5
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "allreduce_rccl_cross_device",
+      "ts": 14300,
+      "dur": 500,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 5,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::rms_norm",
+      "ts": 14700,
+      "dur": 100,
+      "pid": 100,
+      "tid": 1,
+      "args": {
+        "correlation": 6
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "kernel",
+      "name": "rms_norm_kernel",
+      "ts": 14800,
+      "dur": 150,
+      "pid": 0,
+      "tid": 1,
+      "args": {
+        "stream": 1,
+        "correlation": 6,
+        "device": 1
+      }
+    },
+    {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "ProfilerStep#2",
+      "ts": 15550,
+      "dur": 5000,
+      "pid": 100,
+      "tid": 1,
+      "args": {}
+    }
+  ]
+}

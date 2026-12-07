@@ -1,0 +1,6 @@
+# Fill these required keys, or pass --model, --endpoint and --output-dir.
+model: null
+endpoint: null
+output_dir: null
+# Additional GuideLLM benchmark arguments, as separate argv strings.
+args: []

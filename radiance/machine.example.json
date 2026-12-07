@@ -1,0 +1,23 @@
+{
+  "_doc": "Facts about one machine. Copy to ~/.config/gpu-lab/machine.json (or point $GPU_LAB_MACHINE at it).",
+  "locks": ["/path/to/card1.lock", "/path/to/card0.lock"],
+  "_locks": "lock files taken in THIS order for every GPU run, released in reverse",
+  "stop_user_services": [],
+  "_stop_user_services": "systemd --user units that hold VRAM: those running are stopped for a run and started again after",
+  "vram_idle_mib": 4096,
+  "_vram_idle_mib": "a card holding more VRAM than this before a run refuses it (a display card holds ~1-1.5 GB)",
+  "min_mem_gib": 85,
+  "_min_mem_gib": "MemAvailable a speed pass waits for before starting (a server that pins host memory needs it free first)",
+  "results": "/path/to/results",
+  "_results": "every run lands under <results>/<YYYYMMDD>/; release source trees under <results>/src/<tag>",
+  "radiance_clone": "/path/to/a/radiance/clone",
+  "_radiance_clone": "a git clone of https://codeberg.org/StillDeadcode/radiance with the release tags",
+  "accept_corpus": "/path/to/accept-corpus-v1.jsonl",
+  "_accept_corpus": "frozen JSONL prompts from build_accept_corpus.py; required only for speed --mode accept",
+  "project_link_gbps": 27.5,
+  "_project_link_gbps": "optional: gpu-lab contract judges a tensor-parallel server as if its cards were linked at this many GB/s (the measured link's time swapped for this, contract/engine/floors.py Projection); 27.5 is PCIe 5.0 x8's 31.5 GB/s at the 87% a measured PCIe 4.0 x4 copy reaches of its 7.88. Leave it out to judge at the measured link_gbps",
+  "kernel_card": "0000:00:00.0",
+  "_kernel_card": "optional: PCI address of the card single-card kernel work runs on (the one your --env visibility selects); gpu-lab kernels judges kernel speed against that card's calibration_cards entry, and without it leaves speed untested",
+  "kl_refs": {"ref64": "/path/to/kld-record/ref64"},
+  "_kl_refs": "named radiance --kld-record directories"
+}

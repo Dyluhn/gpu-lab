@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Entrypoint for LDS & VGPR checker CLI
+TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="${TOOL_DIR}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3   # gpu-lab's env first: another venv's python3 may come earlier on PATH
+export GPU_LAB_VENV="${GPU_LAB_VENV:-${TOOL_DIR}/.venv}"
+PYTHONPATH="$TOOL_DIR:$PYTHONPATH" exec "${GPU_LAB_PYTHON:-$PY}" "$TOOL_DIR/safety/lds_check.py" "$@"

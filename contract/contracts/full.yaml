@@ -1,0 +1,63 @@
+# The full contract: every operating point a serving engine is assumed to handle, for any model.
+# Model-specific points (sliding window, sparse-attention budget, native context, max length) are derived from the
+# model's config.json at run time (engine.context.model_edges), never listed here.
+# Schema: contract/README.md. A key the runner does not know is refused by name.
+contract: 1
+name: full
+tier: full
+# soak: left out, so one untested cell here; gpu-lab contract --contract full runs soak.yaml beside it and merges.
+
+engine:
+  decode:                         # the concurrency sweep: C sequences decoding together, distinct prompts
+    concurrency: [1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 24, 32, max]   # max = the server's max-num-seqs
+    prompt_tokens: 512
+    tokens: 256                   # decoded tokens a request
+    warm_tokens: 32               # left out of the window at each request's start
+    min_efficiency: 0.80          # SOL floor over measured step time, every cell
+    cliff_points: 0.10            # largest drop in efficiency allowed between neighbouring cells
+    throughput_drop: 0.03         # aggregate tok/s may not fall by more than this going to the next C
+    p99_over_p50: 3.0             # per-request inter-token latency
+    graph: {min_fraction: 1.0, max_recorded: 0.05}   # steps on a recorded graph; at most 5% of them recording it
+  spec:                           # speculative decoding; run only when the runner is told the draft depth
+    concurrency: [1, 2, 3, 4, 8, 16, 32]
+    min_efficiency: 0.60          # SOL floor of the verify step (C x (depth+1) rows) over the measured step
+    cliff_points: 0.10            # as decode's, between neighbouring C
+    throughput_drop: 0.03
+  context:                        # one sequence decoding at each context depth
+    lengths: [1, 512, 2048, 8192, 32768, 131072, max]   # max = the server's max model length
+    model_edges: true             # add window, sparse-attention budget and native-context edges, each -1/0/+1
+    tokens: 64
+    min_efficiency: 0.75
+    cliff_points: 0.10
+  prefill:
+    lengths: [1, 7, 63, 64, 65, 511, 1000, 2047, 2048, 2049, 4097, 8000, 24000]
+    min_efficiency: 0.30          # SOL prefill floor over measured prefill time
+    cliff_points: 0.15
+    beside_decode: {decoders: 4, prompt_tokens: 24000, max_itl_ratio: 1.5}
+  cache:
+    prefix_tokens: 4096
+    max_hit_ttft_ratio: 0.5       # TTFT on a full-prefix hit over TTFT on the cold request
+    evict_prefixes: 0             # 0 = skip the eviction round; N distinct prefixes to push the first out
+  invariance:
+    batch: [2, 3, 4, 5, 6, 7, 8, 12, 16, 24, 32, max]   # every decode C but 1, each against the solo run
+    prompt_tokens: [64, 4000]     # at each of these lengths: batch variance grows with context
+    tokens: 64
+    tie_nats: 0.1                 # greedy output may diverge only where the top two candidates are this close
+    max_logprob_delta: 0.05       # chosen-token logprob, solo vs in the batch, over the common prefix
+  preemption:                     # each alone, then all together, on a small-KV server variant (gpu-lab: -kv)
+    requests: 8
+    prompt_tokens: 256            # when the server does not say its KV capacity; else sized from it to overflow
+    tokens: 256
+    tie_nats: 0.1
+    max_logprob_delta: 0.05       # invariance's: output in a batch that preempts must equal output alone, as in any batch
+    max_kv_tokens: 8192           # more KV means prompts past ~900 tokens
+  determinism: {repeats: 3, tokens: 64}
+  features: [completions, chat, max_tokens, stop, n, logprobs, chat_logprobs, seed, stream, stream_usage, utf8,
+             json_schema, tools]
+  cancel: {streams: 8, rounds: 3, settle_s: 10}
+
+kernel:                           # per kernel, without a server (radiance: rad-kbench)
+  m_points: [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 17, 24, 32, 33, 64, 65]
+  spec_concurrency: [1, 2, 3, 4, 8, 16, 32]   # adds M = C x (depth + 1) for the container's draft depth
+  min_efficiency: 0.6
+  bench_flush_mib: 256

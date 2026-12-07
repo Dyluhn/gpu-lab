@@ -1,0 +1,49 @@
+# The fast tier: a few minutes, for every kernel or engine change. Same checks as full.yaml at fewer points; a
+# release still needs full.yaml. Schema: contract/README.md.
+contract: 1
+name: fast
+tier: fast
+not_in_tier: [soak]               # soak.yaml measures it; a release merges a soak run (README, "Tiers")
+
+engine:
+  decode:
+    concurrency: [1, 2, 3, 4, 8]
+    prompt_tokens: 512
+    tokens: 160
+    warm_tokens: 32
+    min_efficiency: 0.80
+    cliff_points: 0.10
+    throughput_drop: 0.03
+    p99_over_p50: 3.0
+    graph: {min_fraction: 1.0, max_recorded: 0.05}
+  context:
+    lengths: [1, 2048, 8192]
+    model_edges: false
+    tokens: 48
+    min_efficiency: 0.75
+    cliff_points: 0.10
+  prefill:
+    lengths: [1, 65, 2049, 8000]
+    min_efficiency: 0.30
+    cliff_points: 0.15
+  cache:
+    prefix_tokens: 2048
+    max_hit_ttft_ratio: 0.5
+    evict_prefixes: 0
+  invariance:
+    batch: [4, 8]
+    prompt_tokens: [64, 2000]
+    tokens: 48
+    tie_nats: 0.1
+    max_logprob_delta: 0.05
+  preemption: {requests: 8, prompt_tokens: 256, tokens: 256, tie_nats: 0.1, max_logprob_delta: 0.05,
+               max_kv_tokens: 8192}   # on a small-KV server variant, as in full.yaml
+  determinism: {repeats: 2, tokens: 48}
+  features: [completions, chat, max_tokens, stop, logprobs, stream, utf8]
+  cancel: {streams: 4, rounds: 2, settle_s: 10}
+
+kernel:
+  m_points: [1, 3, 4, 5, 8, 9]
+  spec_concurrency: [1, 4]
+  min_efficiency: 0.6
+  bench_flush_mib: 256

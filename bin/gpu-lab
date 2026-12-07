@@ -1,0 +1,5 @@
+#!/bin/sh
+# gpu-lab: radiance speed / A-B / KL / compare under one GPU-hygiene wrapper (radiance/gpulab.py says how).
+ROOT="$(dirname "$(readlink -f "$0")")/.."
+PY="${ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3
+exec "${GPU_LAB_PYTHON:-$PY}" "$ROOT/radiance/gpulab.py" "$@"

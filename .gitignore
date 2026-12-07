@@ -1,0 +1,15 @@
+*.so
+*.o
+*.a
+*.tmp
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+tuning/manifests/variants/
+.asv/env/
+.asv/html/
+.venv
+third_party/LLM-Viewer/
+runs/
+*.bak.*
