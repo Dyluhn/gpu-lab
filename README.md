@@ -2,6 +2,11 @@
 
 Measured-ceiling tools for LLM inference on AMD RDNA 3 and RDNA 4 GPUs and APUs.
 
+**Testing a kernel edit?** Start with `bin/gpu-lab feedback devices` and the
+[feedback guide](docs/FEEDBACK.md). Compare a change against a reference on a selected GPU,
+read a compact JSON verdict and rerun the exact workload. Includes HIP and PyTorch examples,
+parameter search, Radiance fixture replay and offline model checks.
+
 gpu-lab answers four questions with numbers you measured, not datasheet values:
 
 1. **What can this machine do?** `gpu-lab-calibrate` measures memory bandwidth, host-to-device bandwidth, sustained

@@ -26,6 +26,14 @@ DEFAULT_KERNEL_FAULT_REGEX = re.compile(
 )
 
 
+# Ordinary power-management progress when an idle card wakes. Match only
+# the complete known messages so a fault mentioning one of them still trips.
+_RESUME_PROGRESS = re.compile(
+    r"\bamdgpu [0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]: "
+    r"(?:SMU is resuming\.\.\.|SMU is resumed successfully!|program CP_MES_CNTL : 0x[0-9a-fA-F]+)$"
+)
+
+
 def parse_size_bytes(val: str | int) -> int:
     """Parse size string like '15GB', '15000MB', '16GiB', or raw int into bytes."""
     if isinstance(val, int):
@@ -212,6 +220,9 @@ class KernelMonitor:
         for line in raw.splitlines():
             line_str = line.strip()
             if not line_str:
+                continue
+            if (self.fault_regex is DEFAULT_KERNEL_FAULT_REGEX and line_str.lower().count("amdgpu") == 1
+                    and _RESUME_PROGRESS.search(line_str)):
                 continue
             if self.fault_regex.search(line_str):
                 # If since_dt is provided, extract timestamp from beginning of line if present
@@ -425,7 +436,11 @@ class GpuGuard:
                 self.trigger_emergency_stop(alert_type, evidence)
                 return 1
 
-            time.sleep(poll_interval)
+            # Wake promptly for short probes, still perform the final safety check above.
+            try:
+                proc.wait(timeout=poll_interval)
+            except subprocess.TimeoutExpired:
+                pass
 
     def watch_loop(self, poll_interval: float = 5.0, once: bool = False) -> int:
         """Run a watchdog loop checking safety periodically."""

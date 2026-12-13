@@ -10,17 +10,22 @@ reports VGPRs, SGPRs, spills and scratch per kernel.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
+import ctypes
+import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
-from typing import Any, Sequence
+import zlib
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
 import yaml
 
 MAX_LDS_BYTES = 65536  # 64 KiB per workgroup: the limit on every RDNA generation (gfx10, gfx11, gfx12)
@@ -50,7 +55,11 @@ def find_readobj_tool() -> str | None:
 
 
 def missing_readobj_message() -> str:
-    return "llvm-readobj not found: searched PATH and $ROCM_PATH/bin / $ROCM_PATH/llvm/bin (ROCM_PATH=" + os.environ.get("ROCM_PATH", "unset") + ")"
+    return (
+        "llvm-readobj not found: searched PATH and $ROCM_PATH/bin / $ROCM_PATH/llvm/bin (ROCM_PATH="
+        + os.environ.get("ROCM_PATH", "unset")
+        + ")"
+    )
 
 
 @dataclass
@@ -67,7 +76,7 @@ class KernelMetadata:
     sgpr_count: int = 0
     vgpr_spill_count: int = 0
     sgpr_spill_count: int = 0
-    private_segment_bytes: int = 0   # scratch per work-item; non-zero usually means spills or a stack
+    private_segment_bytes: int = 0  # scratch per work-item; non-zero usually means spills or a stack
 
 
 @dataclass
@@ -109,9 +118,67 @@ def find_elf_section(file_bytes: bytes, section_name: str) -> tuple[int, int] | 
                 sh_offset = struct.unpack("<Q" if is_64 else "<I", hdr[24:32] if is_64 else hdr[16:20])[0]
                 sh_size = struct.unpack("<Q" if is_64 else "<I", hdr[32:40] if is_64 else hdr[20:24])[0]
                 return sh_offset, sh_size
-    except Exception:
+    except struct.error:
         return None
     return None
+
+
+_BUNDLE = b"__CLANG_OFFLOAD_BUNDLE__"
+_COMPRESSED = b"CCOB"
+
+
+def _zstd_frame(payload: bytes, size: int) -> bytes:
+    """Use Linux libzstd with a bounded destination, without needing a Python package."""
+    try:
+        lib = ctypes.CDLL("libzstd.so.1")
+        frame_size = lib.ZSTD_findFrameCompressedSize
+        decompress = lib.ZSTD_decompress
+    except (OSError, AttributeError) as exc:
+        raise ValueError("compressed HIP bundle needs libzstd.so.1 with frame support") from exc
+    frame_size.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
+    frame_size.restype = ctypes.c_size_t
+    decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t]
+    decompress.restype = ctypes.c_size_t
+    if frame_size(payload, len(payload)) != len(payload):
+        raise ValueError("invalid or trailing zstd data in compressed HIP bundle")
+    dst = ctypes.create_string_buffer(size)
+    if decompress(dst, size, payload, len(payload)) != size:
+        raise ValueError("failed to decompress zstd HIP bundle at its declared size")
+    return dst.raw
+
+
+def _unpack_bundle(data: bytes, pos: int) -> tuple[bytes, int]:
+    # Clang Offload Bundler, "Compression and Decompression". Version 1 lacks
+    # the total size needed to advance reliably through a linked HIP section.
+    if len(data) - pos < 8:
+        raise ValueError(f"truncated compressed HIP bundle at offset {pos}")
+    version, method = struct.unpack_from("<HH", data, pos + 4)
+    if version not in (2, 3):
+        raise ValueError(f"unsupported compressed HIP bundle version {version}")
+    fmt = struct.Struct("<II8s" if version == 2 else "<QQ8s")
+    start = pos + 8 + fmt.size
+    if start > len(data):
+        raise ValueError(f"truncated compressed HIP bundle header at offset {pos}")
+    total, size, checksum = fmt.unpack_from(data, pos + 8)
+    end = pos + total
+    if start >= end or end > len(data) or not 32 <= size <= 512 * 1024**2:
+        raise ValueError("invalid compressed HIP bundle size or unpacked unit exceeds 512 MiB")
+    payload = data[start:end]
+    if method == 0:
+        stream = zlib.decompressobj()
+        try:
+            raw = stream.decompress(payload, size + 1)
+        except zlib.error as exc:
+            raise ValueError("failed to decompress zlib HIP bundle") from exc
+        if not stream.eof or stream.unused_data or len(raw) != size:
+            raise ValueError("invalid zlib HIP bundle size or trailing data")
+    elif method == 1:
+        raw = _zstd_frame(payload, size)
+    else:
+        raise ValueError(f"unknown HIP bundle compression method {method}")
+    if hashlib.md5(raw, usedforsecurity=False).digest()[:8] != checksum:
+        raise ValueError("compressed HIP bundle checksum mismatch")
+    return raw, end
 
 
 def extract_device_code_objects(file_bytes: bytes) -> list[tuple[str, bytes]]:
@@ -127,32 +194,62 @@ def extract_device_code_objects(file_bytes: bytes) -> list[tuple[str, bytes]]:
     fatbin_info = find_elf_section(file_bytes, ".hip_fatbin")
     if not fatbin_info:
         # Check if the file itself starts with __CLANG_OFFLOAD_BUNDLE__
-        if file_bytes.startswith(b"__CLANG_OFFLOAD_BUNDLE__"):
+        if file_bytes.startswith((_BUNDLE, _COMPRESSED)):
             fatbin_bytes = file_bytes
         else:
             return []
     else:
         sec_offset, sec_size = fatbin_info
+        if sec_offset + sec_size > len(file_bytes):
+            raise ValueError("truncated .hip_fatbin section")
         fatbin_bytes = file_bytes[sec_offset : sec_offset + sec_size]
 
-    if not fatbin_bytes.startswith(b"__CLANG_OFFLOAD_BUNDLE__"):
-        return []
+    return _bundle_objects(fatbin_bytes)
 
-    # Parse Clang Offload Bundle format
+
+def _bundle_objects(fatbin_bytes: bytes, *, allow_compression: bool = True) -> list[tuple[str, bytes]]:
+    # The linker concatenates independently aligned bundles, one per HIP translation
+    # unit. Offsets are relative to that bundle's header, not to the ELF section.
     results: list[tuple[str, bytes]] = []
-    try:
-        num_bundles = struct.unpack("<Q", fatbin_bytes[24:32])[0]
-        offset = 32
-        for _ in range(num_bundles):
-            b_offset, b_size, t_len = struct.unpack("<QQQ", fatbin_bytes[offset : offset + 24])
-            offset += 24
-            triple = fatbin_bytes[offset : offset + t_len].decode("ascii", errors="replace")
-            offset += t_len
-            if b_size > 0:
-                co_bytes = fatbin_bytes[b_offset : b_offset + b_size]
-                results.append((triple, co_bytes))
-    except Exception:
-        pass
+    pos = 0
+    size = len(fatbin_bytes)
+    while pos < size:
+        if allow_compression and fatbin_bytes.startswith(_COMPRESSED, pos):
+            raw, pos = _unpack_bundle(fatbin_bytes, pos)
+            results.extend(_bundle_objects(raw, allow_compression=False))
+            while pos < size and fatbin_bytes[pos] == 0:
+                pos += 1
+            continue
+        if not fatbin_bytes.startswith(_BUNDLE, pos) or size - pos < 32:
+            raise ValueError(f"invalid HIP bundle header at offset {pos}")
+        count = struct.unpack_from("<Q", fatbin_bytes, pos + 24)[0]
+        cursor = pos + 32
+        entries = []
+        for _ in range(count):
+            if size - cursor < 24:
+                raise ValueError(f"truncated HIP bundle descriptor at offset {cursor}")
+            start, length, name_len = struct.unpack_from("<QQQ", fatbin_bytes, cursor)
+            cursor += 24
+            if name_len > size - cursor:
+                raise ValueError(f"truncated HIP bundle target at offset {cursor}")
+            triple = fatbin_bytes[cursor : cursor + name_len].decode("ascii", errors="replace")
+            cursor += name_len
+            if length:
+                entries.append((triple, pos + start, pos + start + length))
+
+        end = cursor
+        for triple, first, last in entries:
+            if first < cursor or last > size:
+                raise ValueError(f"invalid HIP object range for {triple} at offset {pos}")
+            if not triple.startswith("host-"):
+                results.append((triple, fatbin_bytes[first:last]))
+            end = max(end, last)
+
+        # Only alignment padding may occur between bundles. Never search through
+        # object payloads for magic or silently skip an unrecognized trailing unit.
+        pos = end
+        while pos < size and fatbin_bytes[pos] == 0:
+            pos += 1
     return results
 
 
@@ -168,18 +265,34 @@ def parse_llvm_readobj_notes(readobj_output: str) -> tuple[str, list[dict[str, A
             raise ValueError("No AMDGPU metadata block found in object notes")
 
     yaml_text = readobj_output[idx:].split("...", 1)[0]
-    if yaml_text.startswith("AMDGPU Metadata: "):
-        yaml_text = yaml_text[len("AMDGPU Metadata: ") :]
+    yaml_text = yaml_text.removeprefix("AMDGPU Metadata: ")
 
-    data = yaml.safe_load(yaml_text)
+    data = yaml.load(yaml_text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
     if not isinstance(data, dict):
-        raise ValueError("Parsed metadata is not a valid mapping")
+        raise TypeError("Parsed metadata is not a valid mapping")
 
     target = data.get("amdhsa.target", "")
     kernels_data = data.get("amdhsa.kernels", [])
     if not kernels_data and ".kernels" in data:
         kernels_data = data[".kernels"]
 
+    if not isinstance(target, str) or not isinstance(kernels_data, list):
+        raise TypeError("Invalid AMDGPU target or kernel list")
+    for kernel in kernels_data:
+        if not isinstance(kernel, dict):
+            raise TypeError("Invalid AMDGPU kernel entry")
+        for field in (
+            "group_segment_fixed_size",
+            "vgpr_count",
+            "sgpr_count",
+            "vgpr_spill_count",
+            "sgpr_spill_count",
+            "private_segment_fixed_size",
+        ):
+            default = None if field == "group_segment_fixed_size" else 0
+            value = kernel.get("." + field, kernel.get(field, default))
+            if type(value) is not int or value < 0:
+                raise ValueError(f"Missing or invalid kernel metadata field {field}")
     return target, kernels_data
 
 
@@ -194,6 +307,17 @@ def check_object(
     explicit_limit = max_lds
     max_lds = MAX_LDS_BYTES if max_lds is None else max_lds
     path = Path(object_path)
+    if type(dynamic_lds) is not int or dynamic_lds < 0 or type(max_lds) is not int or max_lds <= 0:
+        return ObjectReport(
+            object_path=str(path),
+            target="unknown",
+            status="ERROR",
+            max_allowed_lds=max_lds,
+            dynamic_lds_specified=dynamic_lds,
+            kernel_count=0,
+            error="Expected a nonnegative dynamic LDS amount and a positive limit",
+            kernels=[],
+        )
     if not path.is_file():
         return ObjectReport(
             object_path=str(path),
@@ -208,7 +332,7 @@ def check_object(
 
     try:
         raw_bytes = path.read_bytes()
-    except Exception as e:
+    except OSError as e:
         return ObjectReport(
             object_path=str(path),
             target="unknown",
@@ -220,7 +344,7 @@ def check_object(
             kernels=[],
         )
 
-    if not raw_bytes.startswith(b"\x7fELF") and not raw_bytes.startswith(b"__CLANG_OFFLOAD_BUNDLE__"):
+    if not raw_bytes.startswith((b"\x7fELF", _BUNDLE, _COMPRESSED)):
         return ObjectReport(
             object_path=str(path),
             target="unknown",
@@ -232,7 +356,19 @@ def check_object(
             kernels=[],
         )
 
-    code_objects = extract_device_code_objects(raw_bytes)
+    try:
+        code_objects = extract_device_code_objects(raw_bytes)
+    except ValueError as exc:
+        return ObjectReport(
+            object_path=str(path),
+            target="unknown",
+            status="ERROR",
+            max_allowed_lds=max_lds,
+            dynamic_lds_specified=dynamic_lds,
+            kernel_count=0,
+            error=str(exc),
+            kernels=[],
+        )
     if not code_objects:
         # File is an ELF (e.g. host x86 binary) with no AMDGPU device bundles
         return ObjectReport(
@@ -277,7 +413,7 @@ def check_object(
             try:
                 target, kernels_data = parse_llvm_readobj_notes(res.stdout)
                 overall_target = target or triple
-            except Exception as e:
+            except (ValueError, TypeError, yaml.YAMLError) as e:
                 had_error = True
                 error_msg = f"Failed to parse AMDHSA metadata for ({triple}): {e}"
                 continue
@@ -293,8 +429,10 @@ def check_object(
 
                 if total_lds > limit:
                     passed = False
-                    reason = (f"LDS violation: {total_lds} bytes exceeds the {limit // 1024} KiB "
-                              f"per-workgroup limit of {overall_target} ({limit} bytes)")
+                    reason = (
+                        f"LDS violation: {total_lds} bytes exceeds the {limit // 1024} KiB "
+                        f"per-workgroup limit of {overall_target} ({limit} bytes)"
+                    )
                 else:
                     passed = True
                     reason = "OK"
@@ -317,16 +455,16 @@ def check_object(
                     )
                 )
 
-    if had_error and not all_kernels:
+    if had_error or not all_kernels:
         return ObjectReport(
             object_path=str(path),
             target=overall_target or "unknown",
             status="ERROR",
             max_allowed_lds=max_lds,
             dynamic_lds_specified=dynamic_lds,
-            kernel_count=0,
-            error=error_msg or "Failed to read AMDHSA metadata",
-            kernels=[],
+            kernel_count=len(all_kernels),
+            error=error_msg or "No kernels found in AMDHSA metadata",
+            kernels=all_kernels,
         )
 
     # Determine overall status
@@ -346,12 +484,18 @@ def check_object(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Enforce the per-workgroup LDS limit and report VGPRs, SGPRs and "
-                                                 "spills of RDNA 3 / RDNA 4 kernels in ROCm objects")
+    parser = argparse.ArgumentParser(
+        description="Enforce the per-workgroup LDS limit and report VGPRs, SGPRs and "
+        "spills of RDNA 3 / RDNA 4 kernels in ROCm objects"
+    )
     parser.add_argument("object_path", help="Path to .so, .co, or .o file")
     parser.add_argument("--dynamic-lds", type=int, default=0, help="Dynamic LDS allocation in bytes")
-    parser.add_argument("--max-lds", type=int, default=None,
-                        help="Override the LDS limit in bytes (default: the target's own, 65536 on gfx10/11/12)")
+    parser.add_argument(
+        "--max-lds",
+        type=int,
+        default=None,
+        help="Override the LDS limit in bytes (default: the target's own, 65536 on gfx10/11/12)",
+    )
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
 
     args = parser.parse_args(argv)
@@ -375,9 +519,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         for k in report.kernels:
             print(f"Kernel: {k.name}")
             print(f"  Symbol: {k.symbol}")
-            print(f"  Static LDS: {k.static_lds_bytes} B | Dynamic: {k.dynamic_lds_bytes} B | Total: {k.total_lds_bytes} B")
-            print(f"  VGPRs: {k.vgpr_count} | SGPRs: {k.sgpr_count} | Spills: {k.vgpr_spill_count} VGPR, "
-                  f"{k.sgpr_spill_count} SGPR | Scratch: {k.private_segment_bytes} B")
+            print(
+                f"  Static LDS: {k.static_lds_bytes} B | Dynamic: {k.dynamic_lds_bytes} B | Total: {k.total_lds_bytes} B"
+            )
+            print(
+                f"  VGPRs: {k.vgpr_count} | SGPRs: {k.sgpr_count} | Spills: {k.vgpr_spill_count} VGPR, "
+                f"{k.sgpr_spill_count} SGPR | Scratch: {k.private_segment_bytes} B"
+            )
             print(f"  Result: {'PASS' if k.passed else 'FAIL'} ({k.reason})")
 
     if report.status == "PASS":

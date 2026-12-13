@@ -13,7 +13,8 @@ from tuning.manifest import CompileVariantResult, SearchSpaceManifest
 from tuning.search_space import KernelCandidate, SearchSpace, enumerate_search_space, load_search_space
 
 
-def compile_and_check_variant(space: SearchSpace, candidate: KernelCandidate, build_dir: Path) -> CompileVariantResult:
+def compile_and_check_variant(space: SearchSpace, candidate: KernelCandidate, build_dir: Path, *,
+                              env=None, timeout=None, target=None) -> CompileVariantResult:
     """Compile an argv template without a shell, then fail closed on LDS inspection."""
     build_dir = Path(build_dir).resolve()
     build_dir.mkdir(parents=True, exist_ok=True)
@@ -24,13 +25,15 @@ def compile_and_check_variant(space: SearchSpace, candidate: KernelCandidate, bu
         raise FileNotFoundError(f"compiler not found: {command[0]}")
     # Never inspect an old object after a failed or incomplete compilation.
     output.unlink(missing_ok=True)
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, capture_output=True, text=True, env=env, timeout=timeout, check=False)
     if result.returncode:
         return CompileVariantResult(candidate.candidate_id, candidate.parameters, str(output),
                                     "FAIL", 0, "NOT_CHECKED", result.stderr.strip() or result.stdout.strip())
     report = check_object(output, dynamic_lds=space.dynamic_lds_bytes, max_lds=space.max_lds_bytes)
     accepted = report.status == "PASS" and report.kernel_count > 0
     error = None if accepted else report.error or "LDS check failed or kernel metadata missing"
+    if accepted and target and any(k.target.split("--")[-1].split(":")[0] != target for k in report.kernels):
+        accepted, error = False, f"unexpected device code, expected {target}"
     return CompileVariantResult(candidate.candidate_id, candidate.parameters, str(output),
                                 "PASS" if accepted else "FAIL",
                                 max((kernel.total_lds_bytes for kernel in report.kernels), default=0), report.status, error)

@@ -47,7 +47,8 @@ def test_dynamic_lds_violation(real_so):
     failed_kernels = [k for k in report.kernels if not k.passed]
     assert len(failed_kernels) > 0
     for fk in failed_kernels:
-        assert "exceeds 64 KiB limit" in fk.reason
+        assert fk.total_lds_bytes > report.max_allowed_lds == 65536
+        assert "64 KiB" in fk.reason and "per-workgroup limit" in fk.reason
 
 
 def test_non_rdna_or_host_object():

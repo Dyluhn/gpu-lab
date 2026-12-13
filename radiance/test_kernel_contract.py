@@ -480,7 +480,7 @@ class KernelDockerTests(unittest.TestCase):
         self.assertEqual(argv[argv.index("--kv-cache-dtype") + 1], "i8")   # rad-kbench's own flag, after docker
         self.assertGreater(argv.index("--kv-cache-dtype"), argv.index("docker"))
         for name in files:
-            mount = f"{overlay / name}:/{name}:ro"
+            mount = f"{overlay.resolve() / name}:/{name}:ro"
             self.assertIn(mount, argv)
             self.assertEqual(argv[argv.index(mount) - 1], "-v")
         self.assertFalse(any("ignored.txt" in word for word in argv))
@@ -492,7 +492,7 @@ class KernelDockerTests(unittest.TestCase):
         manifests = list((self.directory / "results").glob("*/kernels-test/overlay.json"))
         self.assertEqual(len(manifests), 1)
         self.assertEqual(json.loads(manifests[0].read_text()), {
-            "path": str(overlay), "files": [{"file": "/" + name, "sha256": hashlib.sha256(data).hexdigest()}
+            "path": str(overlay.resolve()), "files": [{"file": "/" + name, "sha256": hashlib.sha256(data).hexdigest()}
                                            for name, data in sorted(files.items())]})
 
     def test_unknown_card_passes_no_calibration_arguments(self):

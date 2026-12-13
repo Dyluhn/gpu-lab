@@ -21,6 +21,13 @@ Fast tier: `python3 -m pytest -q` (slow CPU tests: `-m slow`) and `python3 -m un
 | R14 | a test whose dependency is absent SKIPs by name, never errors or passes | `python3 -m pytest -q -rs` on a machine without the optional deps shows SKIP lines naming the dependency, 0 errors |
 | R15 | a fresh clone installs and passes CPU tests without optional tools | `git archive --format=tar --prefix=gpu-lab/ HEAD \| podman run --rm -i --pull=never ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -ec 'tar -x -C /tmp && cd /tmp/gpu-lab && uv sync --frozen --group dev && .venv/bin/python -m pytest -q -rs && .venv/bin/python -m unittest discover -s radiance -p "test_*.py"'` (check `podman images` for the image first; installing dependencies needs network access) |
 
+## Local change feedback
+
+`python3 -m pytest -q tests/test_feedback*.py tests/test_lds_bundles.py` checks device selection,
+artifact identity, recovery, coverage, known answers, timing decisions, trace parsing and linked
+HIP libraries on the CPU. Add `-m slow` for process group teardown. Use the
+[hardware controls](docs/FEEDBACK.md) to confirm a new deployment.
+
 ## The serving contract (2026-11-18, `contract/README.md`)
 
 | id | requirement | check |

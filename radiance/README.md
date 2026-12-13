@@ -1,5 +1,9 @@
 # gpu-lab for radiance (v0)
 
+For Radiance 2.9 kernel edits and offline model checks, see
+[`bin/gpu-lab feedback`](../docs/FEEDBACK.md#radiance-from-a-hip-edit).
+That path accepts an explicit local runtime, GPU and fixture or model YAML. It needs no release registry entry.
+
 One speed pass, a quick A/B, a KL score and a comparison for any radiance release, under one GPU-hygiene wrapper.
 It knows radiance, not any plugin or model: dense, MoE, whatever the release serves. Setup: copy
 `machine.example.json` to `~/.config/gpu-lab/machine.json` and fill it in; put `bin/gpu-lab` on PATH. Tests (no GPU,

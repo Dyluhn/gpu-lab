@@ -14,6 +14,7 @@ is absent SKIPs by name.
 
 | command | answers | assumes | status |
 |---|---|---|---|
+| [`bin/gpu-lab feedback`](docs/FEEDBACK.md) | Did this edit run correctly and change latency beyond noise? | explicit device, trusted worker with oracle or matching Radiance 2.9 tools | CPU controls in `tests/test_feedback*.py`. The guide includes reproducible hardware checks. |
 | `bin/gpu-lab` | speed, A/B, KL and acceptance passes for a radiance release | radiance 1.x by flags or `--profile P`; 2.x by a one-model YAML from `--profile tpN:ENTRY` (the release's fleet file), checked with `radiance --check` before any lock | GPU-verified 2026-11-17 on radiance 2.1.0 (27B, TP2): full speed pass valid, ident reproduced across restarts, KL 0.000000 against its own reference and 0.00117 for a bf16-KV control; 1.x flag path reaches the engine (no 1.x model left on disk to reproduce recorded numbers); `kernels` and `contract` (the serving contract, `contract/README.md`) GPU-verified 2026-11-18 |
 | `bin/gpu-lab-queue` | runs build / GPU jobs that sandboxed workers request | radiance plugin worktrees; `kbench` binaries listed in the queue config; own session runner `radiance/session.sh`; a request key its job does not take is refused | GPU-verified 2026-11-17: kbench job through `session.sh` on 0000:13:00.0 (HIP index proven, watchdog clean), unlisted binary refused by name |
 | `bin/gpu-guard` | is the card idle, locked and healthy before and after a job | machine config for locks | GPU-verified 2026-11-17 (every calibrate run went through it) |

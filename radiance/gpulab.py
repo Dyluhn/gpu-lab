@@ -952,6 +952,7 @@ def parse_arm(spec):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="gpu-lab", description=__doc__.split("\n\n")[0])
+    ap.epilog = "For single-GPU experiments and trace analysis, use gpu-lab feedback --help."
     ap.add_argument("--machine", help="machine config (default $GPU_LAB_MACHINE or ~/.config/gpu-lab/machine.json)")
     ap.add_argument("--dry-run", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)

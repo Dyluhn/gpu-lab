@@ -26,6 +26,16 @@ def test_parse_size_bytes():
     assert parse_size_bytes("500MiB") == 500 * 1024**2
 
 
+@pytest.mark.parametrize("progress", [
+    "SMU is resuming...", "SMU is resumed successfully!", "program CP_MES_CNTL : 0x0000000f"
+])
+def test_wake_progress_is_not_a_fault(progress):
+    line = "kernel: amdgpu 0000:ff:00.0: " + progress
+    faults = [line + " timeout", "amdgpu GPU reset. " + line, "amdgpu SMU refused to resume"]
+    monitor = KernelMonitor(custom_reader=lambda since: "\n".join([line, *faults]))
+    assert monitor.check_faults("now") == faults
+
+
 def test_old_messages_ignored():
     """Kernel faults occurring before the job start time must be ignored."""
     job_start = datetime(2026, 9, 30, 15, 0, 0, tzinfo=timezone.utc)
