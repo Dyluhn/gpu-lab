@@ -73,7 +73,7 @@ git clone https://github.com/Dyluhn/gpu-lab.git
 cd gpu-lab
 uv sync --frozen --python 3.12 --group dev
 . .venv/bin/activate
-gpu-lab demo
+gpu-lab demo --out runs/demo
 ```
 
 </details>
