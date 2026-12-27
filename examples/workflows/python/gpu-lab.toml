@@ -1,0 +1,13 @@
+schema = 1
+name = "Python inference"
+synthetic = true  # Remove this line when you replace the example model and inputs.
+
+[steps.infer]
+tool = "engine"
+profile = "engine.toml"
+cases = "cases.jsonl"
+warmup = 1
+repeat = 3
+# Optional for a local GPU. Select a free card from gpu-lab devices.
+# backend = "intel"
+# device = "0"

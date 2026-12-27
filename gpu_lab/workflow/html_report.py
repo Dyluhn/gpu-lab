@@ -6,6 +6,9 @@ from html import escape
 from pathlib import Path
 
 LABELS = {
+    "engine": "Inference engine",
+    "compile": "Offline compilation",
+    "verify": "GPU validation",
     "sol": "Modeled latency",
     "trace": "Trace analysis",
     "kld": "Output quality",
@@ -17,6 +20,12 @@ LABELS = {
     "tune": "Search space",
 }
 UNITS = {
+    "max_p50_ms": ("Median latency", " ms"),
+    "max_p95_ms": ("P95 latency", " ms"),
+    "max_p99_ms": ("P99 latency", " ms"),
+    "max_first_chunk_p95_ms": ("P95 first chunk", " ms"),
+    "min_requests_per_s": ("Throughput", " requests/s"),
+    "min_tokens_per_s": ("Output rate", " tokens/s"),
     "min_busy_pct": ("Busy time", "%"),
     "max_step_ms": ("Step time", " ms"),
     "max_floor_ms": ("Latency floor", " ms"),
@@ -78,6 +87,20 @@ def chart(tool, m):
             f"<strong>P99 {m['kld_p99']:.4g}</strong></div>"
         )
         return head + bar("Top-1", m["top1_agreement"] * 100, 100, "%") + facts
+    if tool == "engine":
+        head = highlight(f"{m['p95_ms']:.4g}", "ms", "P95 request latency")
+        facts = (
+            f'<div class="facts"><span>{m["requests"]:,} requests · {escape(str(m["protocol"]))}</span>'
+            f'<strong>{m["requests_per_s"]:.4g} requests/s</strong></div>'
+        )
+        if "tokens_per_s" in m:
+            facts += f'<div class="facts">Output rate <strong>{m["tokens_per_s"]:.4g} tokens/s</strong></div>'
+        if "first_chunk_p95_ms" in m:
+            facts += f'<div class="facts">First chunk P95 <strong>{m["first_chunk_p95_ms"]:.4g} ms</strong></div>'
+        if m["assertions"]:
+            facts += (f'<div class="facts">Answers matched <strong>{m["assertions"] - m["mismatches"]:,}'
+                      f' / {m["assertions"]:,}</strong></div>')
+        return head + facts
     if tool == "contract":
         total = sum(m.values())
         return highlight(f"{m['pass']} / {total}", "", "checks passed")
@@ -115,6 +138,7 @@ def step_card(index, row):
         not panel
         or tool in {"contract", "lds"}
         or "floor_over_measured" in m
+        or status == "incomplete"
         or (status != "pass" and not row.get("checks"))
     ):
         panel += f'<p class="message">{detail}</p>'
@@ -143,6 +167,8 @@ def step_card(index, row):
         extra += "<p>Each bar shows time relative to the largest resource time for this step. That time sets the modeled floor.</p>"
     if "result" in row:
         extra += f'<a href="{escape(row["result"])}">Result JSON</a>'
+        if tool == "verify":
+            extra += f'<a href="steps/{name}/results/validation.json">Validation JSON</a>'
     extra += f'<a href="steps/{name}/stderr.log">Diagnostic log</a>'
     opened = " open" if status != "pass" else ""
     return (

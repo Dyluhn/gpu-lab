@@ -29,6 +29,7 @@ from gpu_lab.feedback.session import (
     verify_machine,
 )
 from gpu_lab.feedback.worker import Worker
+from gpu_lab.hardware import BACKENDS
 from gpu_lab.paths import PACKAGE
 
 
@@ -54,7 +55,9 @@ def parser(*, standalone_calibration=False):
     def command(name, help):
         return subs.add_parser(name, help=help, description=help, allow_abbrev=False)
 
-    command("devices", "List KFD ordinals, PCI addresses and DRM nodes from sysfs without starting HIP")
+    devices = command("devices", "List vendor ordinals, PCI addresses and DRM nodes from sysfs")
+    devices.add_argument("--backend", choices=BACKENDS)
+    devices.add_argument("--live", action="store_true", help="also read NVML or Intel Sysman counters")
     rank = command("rank", "Rank kernels in a saved rocprof CSV or operations in a Radiance profile log")
     rank.add_argument("trace", type=Path)
     rank.add_argument("--format", choices=("rocprof-csv", "radiance"), default="rocprof-csv")
@@ -107,7 +110,8 @@ def parser(*, standalone_calibration=False):
     build.add_argument("--reuse-device", action="store_true", help="verify unchanged GPU code for a host dispatch edit")
     build.add_argument("--dry-run", action="store_true")
     for action, help in (
-        ("probe", "Verify HIP sees exactly the requested devices in order under the guard"),
+        ("probe", "Verify the runtime sees exactly the requested devices in order under the guard"),
+        ("verify", "Check one GPU against CPU answers. Write a local validation.json without uploading anything"),
         ("calibrate", "Measure selected cards in a fresh directory and leave existing profiles untouched"),
         ("run", "Check or compare trusted local workers that emit schema 1 JSON"),
         ("tune", "Compile, inspect and compare variants from a local tuning space with a worker"),
@@ -116,8 +120,9 @@ def parser(*, standalone_calibration=False):
     ):
         sub = command(action, help)
         sub.add_argument(
-            "--device", required=True, help="KFD ordinal or full PCI address. Use commas for explicit ranks"
+            "--device", required=True, help="Backend ordinal or full PCI address. Use commas for explicit AMD ranks"
         )
+        sub.add_argument("--backend", choices=BACKENDS, help="restrict device selection to this GPU vendor")
         sub.add_argument("--expect-pci", help="also require these PCI addresses in order, separated by commas")
         sub.add_argument("--out", type=Path, help="new results directory (default runs/feedback/<unique-id>)")
         sub.add_argument(
@@ -128,14 +133,20 @@ def parser(*, standalone_calibration=False):
         )
         sub.add_argument("--timeout", type=float, default=180, help="seconds per guarded invocation (default 180)")
         sub.add_argument("--dry-run", action="store_true", help="show the plan without locks, writes or GPU commands")
-        if action == "calibrate":
+        if action == "verify":
+            sub.prog = "gpu-lab verify"
+            mode = sub.add_mutually_exclusive_group()
+            mode.add_argument("--probe-only", action="store_true", help="check runtime identity without PyTorch")
+            mode.add_argument("--performance", action="store_true", help="also calibrate this device")
+            sub.epilog = "Set GPU_LAB_TORCH_PYTHON to the Python interpreter with GPU-enabled PyTorch."
+        if action in {"calibrate", "verify"}:
             if standalone_calibration:
                 sub.prog = "gpu-lab calibrate"
                 sub.epilog = (
                     "Use 'gpu-lab devices' to select an idle, non-display card. "
                     "For the low-level HIP builder and profile updater see 'gpu-lab calibrate raw --help'."
                 )
-            sub.add_argument("--seconds", type=float, default=3, help="measurement duration per WMMA type")
+            sub.add_argument("--seconds", type=float, default=3, help="measurement duration per matrix type")
         if action not in {"run", "radiance", "radiance-model", "tune"}:
             continue
         sub.add_argument("--machine", type=Path, help="matching profile made by feedback calibrate")
@@ -217,7 +228,7 @@ def parser(*, standalone_calibration=False):
 def validate(args):
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.idle_mib < 0:
         raise ValueError("need a positive finite timeout and nonnegative idle limit")
-    if args.action == "calibrate" and (not math.isfinite(args.seconds) or args.seconds <= 0):
+    if args.action in {"calibrate", "verify"} and (not math.isfinite(args.seconds) or args.seconds <= 0):
         raise ValueError("need a positive finite measurement duration")
     if args.action in ("run", "radiance", "radiance-model", "tune"):
         if not 1 <= args.pairs <= 50 or not 0 < args.margin_pct < 100:
@@ -322,8 +333,13 @@ def run(args, argv):
     started = time.monotonic()
     stamp = datetime.now(UTC)
     validate(args)
-    group = select_group(discover(), args.device, args.expect_pci)
+    inventory = discover(backend=args.backend) if args.backend else discover()
+    group = select_group(inventory, args.device, args.expect_pci)
     device, *additional = group
+    if additional and args.action == "verify":
+        raise ValueError("verify requires one physical GPU")
+    if device.backend != "amd" and args.action in {"radiance", "radiance-model", "tune"}:
+        raise ValueError(f"feedback {args.action} requires the AMD HIP backend")
     if additional and (args.action in {"radiance", "tune"} or getattr(args, "mode", None) == "capture"):
         raise ValueError("kernel replay, capture and tuning require a single explicit GPU")
     session_id = stamp.strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
@@ -339,6 +355,7 @@ def run(args, argv):
     data = {
         "schema": 1,
         "action": args.action,
+        "backend": device.backend,
         "started": stamp.isoformat(),
         "pci": session.pci,
         "ordinal": [d.ordinal for d in group] if additional else device.ordinal,
@@ -401,12 +418,18 @@ def run(args, argv):
         with reserve(device, args.lock, additional):
             data["lock_s"] = round(time.monotonic() - lock_start, 6)
             data["identity"] = session.probe()
+            data["arch"] = session.arch
             if machine and verify_machine(machine, session.identity) != files["machine"]:
                 raise ValueError("profile changed before testing")
             if args.action == "probe":
-                data.update(verdict="verified", visible=session.identity["visible"], hip=session.identity["hip"])
+                data.update(verdict="verified", visible=session.identity["visible"])
+                data.update({key: session.identity[key] for key in ("hip", "cuda", "level_zero") if key in session.identity})
             elif args.action == "calibrate":
                 data.update(verdict="measured", **calibrate(session, args.seconds))
+            elif args.action == "verify":
+                from gpu_lab.hardware.validation import verify
+
+                data.update(verify(session, args))
             elif args.action == "radiance-model":
                 data.update(workload.evaluate(session))
                 check_inputs(files)
@@ -480,7 +503,8 @@ def dispatch(args, argv):
 
         return build_library(args)
     if args.action == "devices":
-        return {"schema": 1, "devices": [d.public() for d in discover()]}
+        inventory = discover(backend=args.backend) if args.backend else discover()
+        return {"schema": 1, "devices": [d.public(live=args.live) for d in inventory]}
     if args.action == "inspect":
         path = args.path / "result.json" if args.path.is_dir() else args.path
         data = load_object(path)

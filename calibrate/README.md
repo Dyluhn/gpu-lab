@@ -11,10 +11,15 @@ gpu-lab calibrate --device 0000:01:00.0 --out runs/card
 ```
 
 The preview verifies selection without a workload. The live command reserves
-the card, checks HIP identity, measures the available ceilings and writes
-`runs/card/machine.json`. The output directory must be new. For multiple cards,
+the card, checks runtime identity, measures the available ceilings and writes
+`runs/card/machine.json`. The output directory must be new. For multiple AMD cards,
 pass comma-separated addresses in rank order. See the [selection rules](../docs/FEEDBACK.md#pick-a-device)
 or start a [calibration and modeling project](../examples/workflows/model/gpu-lab.toml).
+
+AMD uses the HIP benchmarks below. The experimental NVIDIA and Intel paths
+use single-card PyTorch CUDA or XPU measurements. Set `GPU_LAB_TORCH_PYTHON`
+to select the framework environment. Read the [method and limitations](../docs/HARDWARE.md#interpret-calibration)
+before comparing profiles.
 
 ## Low-level builder and profile updater
 

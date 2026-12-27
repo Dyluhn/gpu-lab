@@ -11,7 +11,13 @@ Each invocation writes its own directory. A result never replaces a baseline or 
 
 ## Pick a device
 
-Use Linux with the AMD KFD driver and ROCm. Set `ROCM_PATH` when HIP is outside
+The [hardware guide](HARDWARE.md) covers AMD, NVIDIA and Intel selection and
+the current evidence for each backend. The experimental NVIDIA and Intel paths
+support a single discrete GPU for `probe`, `calibrate`, `run`, and local
+[engine adapters](ADDING_AN_ENGINE.md). Explicitly select a backend to
+disambiguate ordinals, for example `gpu-lab feedback probe --backend intel --device 0`.
+
+The HIP examples use Linux with the AMD KFD driver and ROCm. Set `ROCM_PATH` when HIP is outside
 the standard library search path. The examples use Bash. The installed CLI works in
 your project. In a checkout use `bin/gpu-lab` or activate the development environment.
 For a standalone PyTorch example, run `gpu-lab init kernels --template kernel`.
@@ -29,7 +35,7 @@ card=(--device "$pci")
 profile=(--machine runs/my-card/machine.json)
 ```
 
-`devices` reads sysfs. A number in `--device` means a KFD ordinal. DRM card numbers can differ.
+`devices` reads sysfs. On AMD, a number in `--device` means a KFD ordinal. DRM card numbers can differ.
 To pin both, use e.g. `--device 1 --expect-pci 0000:01:00.0`. Recheck after moving hardware.
 The commands above select a single non-display card, use its hardware ID where available
 and check the HIP count and PCI address in a short-lived process before starting any worker.
@@ -38,7 +44,7 @@ uses local device 0. It must confirm exactly one visible device and compare its 
 `GPU_LAB_EXPECT_PCI` before allocating. Conflicting inherited masks stop the run.
 
 The hardware path takes a nonblocking per-PCI advisory lock. Use repeated `--lock PATH` to coordinate
-with other local job launchers. It checks KFD allocations, busy and VRAM counters before each invocation,
+with other local job launchers. It checks active clients, busy and VRAM counters before each invocation,
 runs through `gpu-guard`, and checks that the GPU settles. The default preflight allowance is 512 MiB
 and the guard's VRAM ceiling is 95%. `--timeout` bounds each guarded command independently.
 Busy cards stay in use by their existing owners. No waiting queue or device fallback is involved.
@@ -50,7 +56,7 @@ shared objects, build directories and Python workers are executable code. The fe
 no server. An arbitrary worker controls its own behavior.
 
 Calibration writes a new profile and raw measurements. It skips peer tests for one card. Pass the optional
-`--machine` file to require the same GPU identity, PCI path, link speed and width, kernel and HIP
+`--machine` file to require the same GPU identity, PCI path, link speed and width, kernel and runtime
 version. Remeasure after a mismatch. The Radiance adapter can report a measured floor where its
 operation model has sufficient coverage. Unknown operations can still be checked and timed.
 See [adding an analytical model](ADDING_A_MODEL.md) when an exact theoretical bound is needed.
@@ -102,6 +108,10 @@ The repository's optional HTTP benchmark environment may contain a CPU-only torc
 ```
 
 ## Connect another engine or architecture
+
+For end-to-end inference, use [engine profiles](ADDING_AN_ENGINE.md). The
+following worker protocol is for paired implementation comparisons with an
+independent numerical oracle and the worker's own timing method.
 
 Implement one executable that consumes an artifact and optional arguments. With `--runner` the
 call is `runner artifact [arg ...]`, once per arm. Otherwise the artifact itself is the executable.

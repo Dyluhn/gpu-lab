@@ -1,0 +1,10 @@
+schema = 1
+protocol = "http"
+url = "http://127.0.0.1:8000/generate"
+output = "results.0.text"
+# tokens = "usage.output_tokens"
+# headers_env = { "X-Api-Key" = "MY_INFERENCE_KEY" }
+
+[request]
+inputs = "$input"
+parameters = { max_new_tokens = "$max_tokens" }

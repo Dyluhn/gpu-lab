@@ -21,15 +21,18 @@ COMMANDS = {
         "report": ("workflow.cli", "Read a saved workflow report without repeating work"),
     },
     "Measure and analyze": {
-        "devices": ("doctor", "List AMD cards, PCI addresses and displays without HIP"),
+        "devices": ("doctor", "List AMD, NVIDIA and Intel GPUs and their PCI addresses"),
+        "verify": ("feedback.cli", "Check one GPU and write an optional-to-share validation report"),
         "calibrate": ("feedback.cli", "Measure an idle GPU and save a new machine profile"),
         "sol": ("sol.cli", "Estimate the latency floor for one decode or prefill step"),
         "trace": ("trace.analyzer", "Analyze traces, capture rocprof data or build a probe"),
         "kld": ("kld.cli", "Compare log probabilities from files or models"),
+        "engine": ("engines.cli", "Test inference through HTTP, a command or a persistent adapter"),
         "contract": ("contract.engine.runner", "Test a running server or merge verdicts"),
         "benchmark": ("guidellm", "Drive a serving benchmark through GuideLLM"),
     },
     "Develop and test kernels": {
+        "compile": ("hardware.compiler", "Compile and inspect AMD, CUDA or Intel kernels without a GPU"),
         "feedback": ("feedback.cli", "Probe, calibrate, compare and review guarded workloads"),
         "tune": ("tuning.compile_search", "Enumerate or compile a kernel search space"),
         "lds": ("safety.lds_check", "Check an AMD object for LDS usage, registers and spills"),
@@ -96,6 +99,8 @@ def dispatch(command: str, args: list[str]) -> int:
         try:
             if command == "calibrate":
                 return tool.main(["calibrate", *args], standalone_calibration=True)
+            if command == "verify":
+                return tool.main(["verify", *args])
             return tool.main(args)
         finally:
             signal.signal(signal.SIGTERM, previous)

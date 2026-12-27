@@ -23,6 +23,7 @@ H = "/ho" + "me/"
     ("10." + "0.0.5", "private-ip"),
     ("mail " + "alice" + "@" + "corp.io", "email"),
     ("ROCR_VISIBLE_DEVICES=GPU-" + "a1b2c3d4e5f60718", "gpu-serial"),
+    ("CUDA_VISIBLE_DEVICES=GPU-" + "defaced0-0000-0000-0000-123456789abc", "gpu-serial"),
     ("token gh" + "p_" + "A" * 30, "secret"),
     ("-----BEGIN RSA " + "PRIVATE KEY-----", "secret"),
 ])

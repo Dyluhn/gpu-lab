@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "gpu-lab"
 dynamic = ["version"]
-description = "Measure, analyze and test inference workloads on AMD GPUs"
+description = "Test inference engines and measure GPU workloads with repeatable workflows"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "Apache-2.0"
@@ -39,9 +39,11 @@ include = [
     "/radiance/*.sh", "/radiance/metrics-map.json", "/radiance/releases.json",
     "/radiance/harness/**/*.py", "/radiance/harness/**/*.sh", "/radiance/kld/*.sh", "/radiance/kld/*.py",
     "/examples/workflows/*/gpu-lab.toml", "/examples/workflows/server/smoke.yaml",
+    "/examples/workflows/*/engine.toml", "/examples/workflows/*/cases.jsonl", "/examples/workflows/*/*.py",
     "/examples/workflows/demo/fixtures/config.json", "/examples/workflows/demo/fixtures/machine.json",
     "/examples/workflows/demo/fixtures/kernel_trace.csv", "/examples/workflows/demo/fixtures/reference.jsonl",
     "/examples/workflows/demo/fixtures/candidate.jsonl", "/examples/feedback/*.py", "/examples/feedback/*.hip",
+    "/tuning/fixtures/vector_add.*",
 ]
 
 [tool.hatch.build.targets.wheel.sources]
@@ -51,6 +53,7 @@ include = [
 "trace" = "gpu_lab/trace"
 "radiance" = "gpu_lab/radiance"
 "examples" = "gpu_lab/examples"
+"tuning" = "gpu_lab/tuning"
 
 # Optional analysis tools are pinned for Python 3.12. Core commands need only PyYAML.
 # PyPI's TraceLens is unrelated and HTA on PyPI lags the traceinsight rename.

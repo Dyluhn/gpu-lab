@@ -15,6 +15,24 @@ VERDICTS = {0: "pass", 1: "fail", 2: "error", 3: "incomplete", 130: "interrupted
 
 
 def describe(tool: str, data: dict) -> tuple[dict, str]:
+    if tool == "engine":
+        from gpu_lab.engines.runner import describe as engine_description
+
+        device = data.get("device", {})
+        return {"protocol": data["protocol"], **device, **data["metrics"]}, engine_description(data)
+    if tool == "compile":
+        if data["verdict"] != "compiled" or data["runtime_tested"] or not data["results"]:
+            raise ValueError("missing offline compiler results")
+        count = len(data["results"])
+        warnings = sum(bool(row["notices"]) for row in data["results"])
+        return {"backend": data["backend"], "targets": len(data["targets"]), "objects": count,
+                "objects_with_notices": warnings}, (
+            f"{count} {data['backend']} objects checked offline, {warnings} with notices"
+        )
+    if tool == "verify":
+        return {k: data[k] for k in ("backend", "arch", "level")}, (
+            f"{data['backend']} {data['arch']} verified ({data['level']})"
+        )
     if tool == "sol":
         floor = data["floors"]
         components = ("memory_ms", "compute_ms", "host_ms", "link_ms", "dispatch_ms")
@@ -92,7 +110,7 @@ def check_limits(metrics, limits):
 def summarize(step, out: Path, code: int) -> dict:
     folder = out / step.folder
     stdout = folder / "stdout.log"
-    if step.tool in {"contract", "calibrate", "feedback", "probe"}:
+    if step.tool in {"contract", "calibrate", "feedback", "probe", "verify", "compile"}:
         evidence = folder / "results/result.json"
     elif step.tool == "tune":
         evidence = folder / "result.json"
@@ -104,7 +122,7 @@ def summarize(step, out: Path, code: int) -> dict:
         reason = "interrupted" if code == 130 else "tool failed"
         if step.tool == "lds" and stdout.stat().st_size:
             reason = load_object(stdout).get("error") or reason
-        elif stdout.stat().st_size and step.tool in {"feedback", "calibrate", "probe"}:
+        elif stdout.stat().st_size and step.tool in {"feedback", "calibrate", "probe", "engine", "verify", "compile"}:
             reason = load_object(stdout).get("reason", reason)
         elif err := (folder / "stderr.log").read_text(errors="replace").strip():
             reason = err.splitlines()[-1][:500]
@@ -119,11 +137,20 @@ def summarize(step, out: Path, code: int) -> dict:
     metrics, detail = describe(step.tool, data)
     if not isinstance(metrics, dict) or any(not (number(v) or text(v)) for v in metrics.values()):
         raise ValueError("expected finite numbers or labels in step metrics")
-    checks = check_limits(metrics, step.limits) if code == 0 else []
+    limits = dict(step.limits)
+    unavailable = []
+    if step.tool == "engine":
+        unavailable = [key for key in limits if key.split("_", 1)[1] not in metrics]
+        for key in unavailable:
+            limits.pop(key)
+    checks = check_limits(metrics, limits) if code == 0 else []
     failed = [f"{c['name']} {c['limit']:g} (observed {c['value']:.6g})" for c in checks if not c["passed"]]
     if failed:
         code = 1
         detail += ". Outside limits: " + ", ".join(failed)
+    if unavailable:
+        code = code or 3
+        detail += ". Missing measurements for " + ", ".join(unavailable)
     if metrics.get("floor_over_measured", 0) > 1:
         code = 1
         detail += ". Floor exceeds measurement. Check calibration, bits and workload."

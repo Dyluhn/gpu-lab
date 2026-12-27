@@ -1,0 +1,14 @@
+schema = 1
+name = "Local engine check"
+synthetic = true  # Remove this line when you replace the toy adapter and cases.
+
+[steps.classify]
+tool = "engine"
+profile = "engine.toml"
+cases = "cases.jsonl"
+warmup = 1
+repeat = 3
+timeout = 30
+# To reserve and guard an idle GPU for a local model, uncomment and edit both.
+# backend = "nvidia"
+# device = "0"

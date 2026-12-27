@@ -33,8 +33,10 @@ an exact sync can remove packages outside the selected groups.
 | `tuning` | kernel_tuner |
 | `serving` | GuideLLM and CPU PyTorch for load generation |
 
-A PyTorch GPU worker runs with its own `python3` on `PATH` and needs a ROCm build
-of PyTorch. `envs/rocm_env_setup.sh` documents the separate ROCm toolchain.
+A PyTorch GPU worker runs with its own `python3` on `PATH` and needs a matching
+ROCm, CUDA or XPU build. `envs/rocm_env_setup.sh` documents the separate ROCm toolchain.
+See [GPU support](docs/HARDWARE.md) for the compiler checks, vendor libraries
+and opt-in physical validation. The CPU test suite uses simulated driver libraries.
 Only the Magpie and ExLlamaV3 integrations need the optional submodules.
 To prepare them from a clean checkout, run `git submodule update --init` and
 then `scripts/apply_patches.sh`.
@@ -43,6 +45,10 @@ then `scripts/apply_patches.sh`.
 
 - `gpu_lab/cli.py` routes the installed `gpu-lab` command, `python -m gpu_lab` and
   the launchers in `bin/`. Load optional dependencies only when a command needs them.
+- `gpu_lab/engines/` contains the [inference protocols](docs/ADDING_AN_ENGINE.md).
+  Test new transports for incomplete replies, timeouts and accidental disclosure of inputs.
+- `gpu_lab/hardware/` contains driver bindings, monitoring and compiler checks.
+  Keep discovery passive and report compilation, numerical validation and timings separately.
 - `gpu_lab/workflow/` holds validation, execution and report rendering.
   For a new step, define its allowed inputs, run the same code as the direct
   command, preserve the native evidence and document units and status codes.

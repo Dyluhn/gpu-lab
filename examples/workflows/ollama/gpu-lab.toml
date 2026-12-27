@@ -1,0 +1,14 @@
+schema = 1
+name = "Inference check"
+
+[steps.generate]
+tool = "engine"
+profile = "engine.toml"
+cases = "cases.jsonl"
+max_tokens = 32
+repeat = 3
+warmup = 1
+concurrency = 1
+timeout = 60
+# Set limits from your own baseline, for example
+# limits = { max_p95_ms = 1000, min_requests_per_s = 1 }

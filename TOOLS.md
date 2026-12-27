@@ -15,7 +15,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for installation by group and tests.
 | command | answers | assumes | status |
 |---|---|---|---|
 | `bin/gpu-lab` | unified command, also installed as `gpu-lab` | Linux, Python 3.11+ and PyYAML | CLI compatibility checks and installed-wheel smoke tests |
-| `gpu-lab doctor`, `gpu-lab devices` | which prerequisites are present and which AMD cards have connected displays | device inventory reads KFD sysfs without HIP | CPU-tested, plus read-only topology checks |
+| `gpu-lab doctor`, `gpu-lab devices` | prerequisites, PCI addresses and displays | Linux PCI, KFD and DRM inventory, optional live telemetry | CPU-tested, plus read-only AMD topology checks |
+| [`gpu-lab engine`](docs/ADDING_AN_ENGINE.md) | do the answers, latency and throughput meet the selected checks? | a JSON API, Python callable, command or stdio adapter | CPU and loopback tests, including streaming, assertions, SDK startup and timeouts |
+| [`gpu-lab compile`](docs/HARDWARE.md#compile-without-a-gpu) | did each target and block size produce the expected kernel? | LLVM, NVIDIA NVRTC and cuobjdump, or Intel ocloc and IGC | 2026-12-27 CPU builds, 24 AMD, 39 NVIDIA, 21 Intel objects. Intel validator notices retained. |
+| [`gpu-lab verify`](docs/HARDWARE.md#share-a-validation-result) | identity, known-answer execution, optional calibration and a local validation report | one idle eligible GPU and driver, GPU PyTorch for numerical checks | CPU-tested reference answers and simulated NVIDIA and Intel driver paths. Physical validation of the new command pending. |
 | `gpu-lab init`, `demo`, `run`, `report` | can the same workflow and limits run locally and in CI? | trusted TOML and explicit paths | offline example, server fault controls, failure propagation and saved-report tests |
 | `gpu-lab calibrate` | measure selected cards into a new profile | same selection and locks as guarded feedback | device and command controls, see the low-level builder below for hardware evidence |
 | `gpu-lab benchmark` | run a specified HTTP load test | GuideLLM executable, endpoint and model ID | argument and preview tests |

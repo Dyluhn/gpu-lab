@@ -12,6 +12,7 @@ import shutil
 from gpu_lab import __version__
 from gpu_lab.calibrate.run import find_hipcc
 from gpu_lab.feedback.devices import discover
+from gpu_lab.hardware import BACKENDS
 from gpu_lab.paths import PACKAGE, ROOT
 
 MODULES = {
@@ -20,7 +21,7 @@ MODULES = {
     "hta": ("hta", "PyTorch traces", "use the trace dependency group"),
 }
 PROGRAMS = {"rocprofv3": "trace capture", "guidellm": "HTTP load generation"}
-CAPABILITIES = ("hipcc", "kfd", "lds", *MODULES, *PROGRAMS)
+CAPABILITIES = ("hipcc", "kfd", "nvidia", "intel", "lds", *MODULES, *PROGRAMS)
 
 
 def diagnose() -> dict:
@@ -54,7 +55,12 @@ def diagnose() -> dict:
     except ValueError as exc:
         add("hipcc", False, str(exc))
     try:
-        devices = discover()
+        inventory = discover()
+        for backend in ("nvidia", "intel"):
+            cards = [d for d in inventory if d.backend == backend]
+            detail = ", ".join(d.arch for d in cards)
+            add(backend, cards, f"PCI discovery only ({detail})" if detail else "no matching PCI devices")
+        devices = [d for d in inventory if d.backend == "amd"]
         summary = ", ".join(f"{d.ordinal} {d.arch}" + (" (display)" if d.connectors() else "") for d in devices)
         accessible = os.access("/dev/kfd", os.R_OK | os.W_OK)
         if not accessible:
@@ -94,36 +100,43 @@ def main(argv=None):
             print(f"  {key:10} {status:9} {check['detail']}")
         if not result["missing"]:
             print("\nCore tools are ready. Try 'gpu-lab demo'.")
-        print("GPU availability and HIP device identity are checked separately by 'gpu-lab feedback probe'.")
+        print("Use 'gpu-lab feedback probe' to check GPU availability and runtime identity.")
     return 2 if result["missing"] else 0
 
 
 def devices(argv):
     parser = argparse.ArgumentParser(
-        prog="gpu-lab devices", description="Read AMD device topology without loading HIP."
+        prog="gpu-lab devices", description="Read PCI and DRM topology without starting a compute runtime."
     )
+    parser.add_argument("--backend", choices=BACKENDS)
+    parser.add_argument("--live", action="store_true", help="also read NVML or Intel Sysman counters")
     parser.add_argument("--json", action="store_true", help="include hardware identity and PCI links")
     args = parser.parse_args(argv)
     try:
-        rows = [device.public() for device in discover()]
+        inventory = discover(backend=args.backend) if args.backend else discover()
+        rows = [device.public(live=args.live) for device in inventory]
     except (KeyError, ValueError, OSError) as exc:
         if args.json:
             print(json.dumps({"schema": 1, "verdict": "error", "reason": str(exc)}))
             return 2
-        raise ValueError(f"{exc}. Local GPU work needs Linux AMD KFD. Try 'gpu-lab demo' offline.") from exc
+        raise ValueError(f"{exc}. Try 'gpu-lab demo' offline.") from exc
     if args.json:
         print(json.dumps({"schema": 1, "devices": rows}))
     elif not rows:
-        print("No AMD GPUs found. Try 'gpu-lab demo' offline.")
+        print("No matching GPUs found. Try 'gpu-lab demo' offline.")
     else:
-        print("KFD   PCI address   Target    DRM       VRAM used    Busy    Connected displays")
+        print("Backend  ID   PCI address   Target        DRM       VRAM used    Busy    Connected displays")
         for row in rows:
             used = row["used_bytes"]
             memory = f"{used / 2**20:,.0f} MiB" if used is not None else "unknown"
-            busy = f"{row['busy_pct']}%" if row["busy_pct"] is not None else "?"
+            busy = f"{row['busy_pct']:.1f}%" if row["busy_pct"] is not None else "?"
             displays = ", ".join(row["connectors"]) or "none"
+            if row.get("display_active"):
+                displays = "active (NVML)"
+            elif not row["card"]:
+                displays = "unknown"
             print(
-                f"{row['ordinal']:<5} {row['pci']:<13} {row['arch']:<9} {row['card']:<7} "
+                f"{row['backend']:<8} {row['ordinal']:<4} {row['pci']:<13} {row['arch']:<13} {row['card'] or '-':<7} "
                 f"{memory:>11}    {busy:>4}    {displays}"
             )
         print("\nChoose a free, non-display GPU. Check it with 'gpu-lab feedback probe --device PCI'.")

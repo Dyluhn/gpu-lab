@@ -19,9 +19,11 @@ import sys
 import time
 from typing import Callable, Sequence
 
-# Regex pattern for AMDGPU kernel crashes, timeouts, and hardware resets
+# Kernel-reported driver faults, timeouts and hardware resets.
 DEFAULT_KERNEL_FAULT_REGEX = re.compile(
-    r"amdgpu.*(MES|SMU|ring .* timeout|GPU reset|device lost|lost from bus)",
+    r"amdgpu.*(MES|SMU|ring .* timeout|GPU reset|device lost|lost from bus)"
+    r"|NVRM:.*(?:\bXid\b|fallen off the bus)"
+    r"|\b(?:xe|i915)\b.*(?:GPU HANG|GPU reset|GT reset|engine.*timed out|device wedged)",
     re.IGNORECASE,
 )
 
@@ -271,18 +273,19 @@ class VramMonitor:
         if not path.is_file():
             # Try alternate path
             path = self.sysfs_root / card_dir / "mem_info_vram_used"
-        if not path.is_file():
-            return 0
-        try:
-            return int(path.read_text(encoding="utf-8").strip())
-        except Exception:
-            return 0
+        return int(path.read_text(encoding="utf-8").strip())
 
     def check_limits(self, limits: dict[str, int]) -> list[str]:
         """Check all configured limits. Returns breach description strings."""
         breaches: list[str] = []
         for card_id, limit_bytes in limits.items():
-            used = self.get_vram_used(card_id)
+            try:
+                used = self.get_vram_used(card_id)
+                if type(used) is not int or used < 0:
+                    raise ValueError("invalid memory reading")
+            except (ValueError, OSError) as exc:
+                breaches.append(f"VRAM monitor failed on {card_id}: {exc}")
+                continue
             if used > limit_bytes:
                 breaches.append(
                     f"VRAM limit breached on {card_id}: {used} bytes used > {limit_bytes} bytes limit"
@@ -481,6 +484,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--job-name", default="gpu-job", help="Identifier for current job")
     common.add_argument("--vram-limit", action="append", help="Per-card limit e.g. card0=15GB")
+    common.add_argument("--backend", choices=("amd", "nvidia", "intel"), default="amd",
+                        help="NVIDIA and Intel use one physical PCI address as the VRAM limit key")
     common.add_argument("--display-card", help="Display card identifier (e.g. card0)")
     common.add_argument("--since", help="Start timestamp for kernel check")
     common.add_argument("--alert-file", default="GPU-ALERT", help="Path to ALERT output file")
@@ -503,7 +508,22 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     vram_limits = parse_vram_limit_args(args.vram_limit)
     vram_mon = VramMonitor(sysfs_root=Path(args.sysfs_root))
+    if args.backend != "amd":
+        from gpu_lab.hardware.telemetry import monitor
 
+        if len(vram_limits) != 1 or not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", next(iter(vram_limits))):
+            raise ValueError(f"{args.backend} requires one --vram-limit PCI=BYTES")
+        pci = next(iter(vram_limits))
+        with monitor(args.backend, pci) as reader:
+            vram_mon = VramMonitor(custom_reader=lambda _key: reader.memory()["used_bytes"])
+            failures = vram_mon.check_limits(vram_limits)
+            if failures:
+                raise ValueError(failures[0])
+            return supervise(args, vram_limits, vram_mon)
+    return supervise(args, vram_limits, vram_mon)
+
+
+def supervise(args, vram_limits, vram_mon):
     if args.subcommand == "run":
         cmd = args.cmd
         if cmd and cmd[0] == "--":

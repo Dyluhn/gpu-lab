@@ -3,23 +3,29 @@
 [![CI](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml)
 [Releases](https://github.com/Dyluhn/gpu-lab/releases) · [Workflow guide](docs/WORKFLOWS.md) · [Command reference](TOOLS.md) · [Contributing](CONTRIBUTING.md)
 
-GPU Lab is a command-line toolkit for testing inference workloads. Estimate a model's
-latency floor, find idle time in a trace, check output quality, or test a running
-OpenAI-compatible server. On AMD RDNA 3 and 4, you can also measure hardware limits
-and compare kernel changes on a selected GPU.
+GPU Lab tests inference engines against the same inputs, expected outputs and
+latency limits. Connect an HTTP server, Python model, local command or persistent
+adapter. You can also estimate latency from hardware measurements, analyze
+traces and compare kernel changes.
 
 Run a command on its own, or keep the steps and acceptance limits in a
 `gpu-lab.toml` file alongside your project. One run gives you a browser report,
 a Markdown summary, structured JSON and an exit status for CI.
 
+[Connect an engine](docs/ADDING_AN_ENGINE.md) · [GPU support and validation](docs/HARDWARE.md)
+
+**Hardware status** · The engine client works without a local GPU. AMD RDNA 4 has
+on-card results. NVIDIA CUDA and Intel Level Zero are experimental. Their offline
+compiler checks and simulated driver tests pass, with physical validation pending.
+
 ## Try it without a GPU
 
 Use Linux and Python 3.11 or newer. The core package needs only PyYAML.
-With [uv](https://docs.astral.sh/uv/), install the [release wheel](https://github.com/Dyluhn/gpu-lab/releases/tag/v0.4.0)
+With [uv](https://docs.astral.sh/uv/), install the [release wheel](https://github.com/Dyluhn/gpu-lab/releases/tag/v0.5.0)
 and run the offline demo.
 
 ```sh
-uv tool install https://github.com/Dyluhn/gpu-lab/releases/download/v0.4.0/gpu_lab-0.4.0-py3-none-any.whl
+uv tool install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
 gpu-lab doctor
 gpu-lab demo --out runs/demo
 ```
@@ -30,7 +36,7 @@ gpu-lab demo --out runs/demo
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.4.0/gpu_lab-0.4.0-py3-none-any.whl
+python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
 gpu-lab --version
 ```
 
@@ -53,6 +59,36 @@ no model, starts no server and performs no GPU work.
 
 ![Synthetic example report showing a memory-bound decode step, a compute-bound prefill step, trace utilization and KL divergence](docs/assets/demo-report.png)
 
+## Connect your inference engine
+
+Already have the model loaded in Python? Call
+[`gpu_lab.engines.evaluate`](docs/ADDING_AN_ENGINE.md#in-process-api) in
+your application or test suite.
+
+Try a Python adapter with two small numerical test cases. The starter runs offline.
+
+```sh
+gpu-lab init my-engine --template python
+gpu-lab run my-engine --out runs/first-engine
+```
+
+Replace `predict(request)` in `my-engine/predict.py` with your inference call.
+Load the model once at module scope. Set `interpreter` in `engine.toml` to use an
+existing Python environment. Put inputs and optional expected answers in
+`cases.jsonl`. Remove `synthetic = true` when using your own model and cases.
+
+For an existing OpenAI-compatible server, supply its URL and model ID.
+
+```sh
+gpu-lab engine --url http://127.0.0.1:8000/v1 --model MODEL_ID \
+  --prompt "Name a primary color." --stream --warmup 1 --repeat 10
+```
+
+The [adapter guide](docs/ADDING_AN_ENGINE.md) covers Ollama, custom JSON APIs,
+streaming, native binaries and other languages. Use the same case file in two
+workflow steps to compare engines. GPU Lab reports token rates only when the
+engine supplies counts for every measured request.
+
 ## Make it yours
 
 ```sh
@@ -69,9 +105,13 @@ Choose a starting point with `gpu-lab init DIRECTORY --template NAME`.
 | Template | What it does | What you supply |
 |---|---|---|
 | [`demo`](examples/workflows/demo/gpu-lab.toml) | Models decode and prefill, analyzes a trace and compares outputs | Nothing. Replace the fixtures and remove `synthetic = true` when using real data. |
-| [`model`](examples/workflows/model/gpu-lab.toml) | Calibrates one GPU, then uses its measured ceilings for a decode estimate | An idle non-display GPU, ROCm with `hipcc` and your model's `config.json` |
+| [`python`](examples/workflows/python/gpu-lab.toml) | Loads a Python function once and checks numerical predictions | Your SDK and callback, or use the bundled example |
+| [`engine`](examples/workflows/engine/gpu-lab.toml) | Exchanges JSON Lines with a persistent program in any language | Your adapter, or use the offline classifier |
+| [`openai`](examples/workflows/openai/engine.toml) · [`ollama`](examples/workflows/ollama/engine.toml) | Sends streaming prompts to a running service | URL and served model name |
+| [`http`](examples/workflows/http/engine.toml) | Maps inputs to a JSON request and reads response fields | Your API schema |
+| [`model`](examples/workflows/model/gpu-lab.toml) | Calibrates one GPU, then uses its measured ceilings for a decode estimate | An idle non-display GPU, [backend prerequisites](docs/HARDWARE.md) and your model's `config.json` |
 | [`server`](examples/workflows/server/gpu-lab.toml) | Checks API behavior and deterministic generation over HTTP | A running server you control, its URL and model ID |
-| [`kernel`](examples/workflows/kernel/gpu-lab.toml) | Compares two PyTorch implementations against an independent answer | An idle non-display GPU and ROCm PyTorch available to the worker's `python3` |
+| [`kernel`](examples/workflows/kernel/gpu-lab.toml) | Compares two PyTorch implementations against an independent answer | An idle non-display GPU and ROCm, CUDA or XPU PyTorch in the worker's `python3` |
 
 A workflow can be as small as this check on a saved rocprofv3 trace.
 
@@ -98,7 +138,10 @@ Use `gpu-lab --help` to browse commands and `gpu-lab help COMMAND` for options.
 
 | Goal | Command | Guide |
 |---|---|---|
-| Check the installation or find an AMD card | `doctor`, `devices` | [Device selection](docs/FEEDBACK.md#pick-a-device) |
+| Check the installation or find a card | `doctor`, `devices` | [Device selection](docs/HARDWARE.md) |
+| Test an engine against reusable cases | `engine` | [Engine adapters](docs/ADDING_AN_ENGINE.md) |
+| Compile and inspect kernels on a CPU host | `compile` | [Offline checks](docs/HARDWARE.md#compile-without-a-gpu) |
+| Validate one physical GPU | `verify` | [Validation report](docs/HARDWARE.md#share-a-validation-result) |
 | Measure memory, matrix throughput, links and dispatch | `calibrate` | [Hardware calibration](calibrate/README.md) |
 | Estimate a step's lower bound from those measurements | `sol` | [Model assumptions](sol/NOTES.md) · [Add a model](docs/ADDING_A_MODEL.md) |
 | Analyze rocprof CSV, JSON or PyTorch traces | `trace`, `trace capture`, `trace probe` | [Tracing](docs/WORKFLOWS.md#trace) |
@@ -112,7 +155,7 @@ Use `gpu-lab --help` to browse commands and `gpu-lab help COMMAND` for options.
 ### First hardware measurement
 
 ```sh
-gpu-lab doctor --require kfd --require hipcc
+gpu-lab doctor
 gpu-lab devices
 # Replace this example with a free, non-display PCI address from the list.
 pci=0000:01:00.0
@@ -122,13 +165,14 @@ gpu-lab sol --machine runs/card/machine.json --config /path/to/config.json \
   --phase decode --batch 1 --context 4096 --compute-dtype fp16
 ```
 
-The guarded path checks the device, reserves it and verifies its HIP identity. It
+The guarded path checks the device, reserves it and verifies its runtime identity. It
 refuses display cards and busy devices. `calibrate --dry-run` previews the selection.
 The separate low-level `calibrate raw --dry-run` **compiles** the HIP benchmarks.
 
-RDNA 4 has on-card validation. RDNA 3 has build and object-inspection coverage.
-FP8 WMMA is skipped on RDNA 3. A single-card profile has no peer bandwidth and
-supports `tp = 1`. [TOOLS.md](TOOLS.md) records hardware, dates and limitations by command.
+AMD uses ROCm with `hipcc`. The experimental NVIDIA and Intel paths support one
+discrete GPU at a time and use a GPU-enabled PyTorch interpreter for calibration.
+See the [support matrix](docs/HARDWARE.md) for requirements and
+[TOOLS.md](TOOLS.md) for dated hardware evidence.
 
 ## Integration notes
 

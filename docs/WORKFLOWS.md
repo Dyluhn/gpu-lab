@@ -43,8 +43,9 @@ returns `1`. The baseline directory is unchanged.
   a server implements an API, or that every saved record will score successfully.
 - Each step runs in a separate process. The first nonzero outcome stops the run.
   Thresholds are inclusive. A missing measurement cannot satisfy a limit.
-- Review projects before running them. Feedback steps can execute local programs.
-  Contract steps send requests and can load a server. Use endpoints you control.
+- Review projects before running them. Feedback and local engine steps can execute
+  programs. Compilation runs a toolchain on the supplied source. HTTP engine and
+  contract steps send requests and can load a server. Use endpoints you control.
   Keep tokens and private values out of TOML, URLs and command-line arguments.
 
 Check dependencies separately with `gpu-lab doctor`. Add repeatable `--require`
@@ -53,6 +54,80 @@ flags to make a missing capability fail a setup check, for example
 installed modules and programs without loading HIP or launching workers.
 
 ## Step reference
+
+### Engine
+
+Start with `gpu-lab init lab --template python` for a Python function or
+`--template engine` for a long-running process. Both examples run offline.
+The `openai`, `ollama` and `http` templates connect to existing servers.
+See the [profile and case reference](ADDING_AN_ENGINE.md) for all protocols.
+
+```toml
+schema = 1
+
+[steps.generate]
+tool = "engine"
+profile = "engine.toml"
+cases = "cases.jsonl"
+max_tokens = 64
+warmup = 1
+repeat = 5
+concurrency = 1
+timeout = 60
+limits = { max_p95_ms = 500, min_requests_per_s = 1 }
+```
+
+Only `profile` and `cases` are required. The default is one pass, no warm-up,
+one concurrent request, 64 output tokens and a 60-second timeout per request.
+The adapter or server enforces the token budget. Set limits from your own
+baseline. The supported keys are `max_p50_ms`, `max_p95_ms`, `max_p99_ms`,
+`max_first_chunk_p95_ms`, `min_requests_per_s` and `min_tokens_per_s`.
+Missing stream timings or incomplete token counts leave the corresponding
+limit unmeasured and return `3`. A mismatched answer returns `1` even without
+performance limits.
+
+Use `device` with optional `backend`, `expect_pci`, `idle_mib` and `lock` for
+a guarded local adapter. Only one GPU can be selected per engine step.
+HTTP servers manage their own devices. The profile resolves scripts and
+commands relative to its own folder. Set header values through environment
+variables. Engine results contain anonymous case numbers and timings.
+
+### Compile
+
+```toml
+schema = 1
+
+[steps.cuda]
+tool = "compile"
+backend = "nvidia"
+targets = ["sm_89", "sm_90"]
+blocks = [64, 128]
+```
+
+Select `amd`, `nvidia` or `intel`. Omit `targets` or `blocks` for their
+[defaults](HARDWARE.md#compile-without-a-gpu). Set `source` and `kernel`
+together for a custom kernel. Compilation requires the selected toolchain
+and runs entirely on the host. The report records the number of objects,
+targets and objects with notices. A dry run validates the source and options
+without invoking compilers.
+
+### Verify
+
+```toml
+schema = 1
+
+[steps.check]
+tool = "verify"
+backend = "intel"
+device = "0000:01:00.0"
+probe_only = true
+```
+
+Replace the example address and choose an idle card. Remove `probe_only` to
+run the numerical checks with GPU-enabled PyTorch. Set `performance = true`
+to also calibrate the card. This option allows `machine = "@check"` in a
+later step. The [validation report](HARDWARE.md#share-a-validation-result)
+is saved under `steps/check/results/validation.json`.
 
 ### SOL
 
@@ -197,7 +272,7 @@ max_num_seqs = 32
 ### Probe, calibrate and feedback
 
 Start from `gpu-lab init my-model --template model` or `gpu-lab init my-kernel
---template kernel`. Use `gpu-lab devices` to choose a free non-display AMD card.
+--template kernel`. Use `gpu-lab devices` to choose a free non-display card.
 The following steps can share a measured profile within a run.
 
 ```toml
@@ -220,12 +295,13 @@ margin_pct = 2
 timeout = 180
 ```
 
-- All three tools require `device`, a string with a full PCI address or KFD
-  ordinal. Multiple devices use comma-separated values in rank order. For
+- All three tools require `device`, a string with a full PCI address or a
+  backend-local ordinal. Optional `backend` is `amd`, `nvidia` or `intel`.
+  Multiple AMD devices use comma-separated values in rank order. For
   ordinal selection, pin addresses with `expect_pci`. Optional `lock` is an
   array of additional advisory lock paths. `idle_mib` defaults to 512 and
   `timeout` to 180 seconds per guarded invocation.
-- `probe` checks HIP identity. `calibrate` measures hardware ceilings, with
+- `probe` checks HIP, CUDA or Level Zero identity. `calibrate` measures hardware ceilings, with
   `seconds` per matrix type. It writes `steps/measure/results/machine.json`
   for the example. `machine = "@measure"` refers to that earlier calibration
   from a SOL, contract or feedback step. Use the profile's real path across runs.
@@ -302,7 +378,7 @@ belong after checkout and Python setup on a Linux runner.
 
 ```yaml
 - name: Install GPU Lab
-  run: python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.4.0/gpu_lab-0.4.0-py3-none-any.whl
+  run: python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
 - name: Check the saved workload
   run: gpu-lab run ci/gpu-lab.toml --out runs/ci
 - name: Summarize the checks

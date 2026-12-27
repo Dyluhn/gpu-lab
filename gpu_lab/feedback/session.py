@@ -18,9 +18,9 @@ from pathlib import Path
 
 from gpu_lab.calibrate.run import select_calibration
 from gpu_lab.feedback.devices import Device, discover, group_environment, select
-from gpu_lab.sol.ceilings import card_ceilings, parse_calibration
-
+from gpu_lab.hardware import pinning
 from gpu_lab.paths import ROOT
+from gpu_lab.sol.ceilings import card_ceilings, parse_calibration
 
 
 def digest(path: Path) -> str:
@@ -122,11 +122,15 @@ def reserve(device: Device, extra_locks=(), additional=()):
         yield
 
 
-def execute(cmd, env, directory: Path, timeout: float) -> int:
+def execute(cmd, env, directory: Path, timeout: float, *, stdin: bytes | None = None) -> int:
     """Bound the entire owned command group, including descendants of the guard."""
     with (directory / "stdout.log").open("wb") as out, (directory / "stderr.log").open("wb") as err:
-        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=err, env=env, start_new_session=True)
+        source = subprocess.PIPE if stdin is not None else subprocess.DEVNULL
+        p = subprocess.Popen(cmd, stdin=source, stdout=out, stderr=err, env=env, start_new_session=True)
         try:
+            if stdin is not None:
+                p.communicate(input=stdin, timeout=timeout)
+                return p.returncode
             return p.wait(timeout=timeout)
         except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
             with contextlib.suppress(ProcessLookupError):
@@ -158,8 +162,18 @@ class Session:
         self.out = out
         self.idle_mib = idle_mib
         self.timeout = timeout
-        self.env = group_environment(self.devices, dict(os.environ))
-        lib = hip_library()
+        self.backend = device.backend
+        self._bound = None
+        if self.backend == "amd":
+            self.env = group_environment(self.devices, dict(os.environ))
+        else:
+            if additional:
+                raise ValueError("only one device is supported for this backend")
+            self.env = dict(os.environ)
+            pinning.check_parent(self.backend, self.env)
+        self.env["GPU_LAB_BACKEND"] = self.backend
+        self.env["GPU_LAB_NATIVE"] = str(pinning.PROBE)
+        lib = hip_library() if self.backend == "amd" else ""
         self.library = lib
         if Path(lib).is_absolute():
             old = self.env.get("LD_LIBRARY_PATH", "")
@@ -170,18 +184,35 @@ class Session:
         self.history = []
 
     def probe(self):
-        folder = self.run("identity", [sys.executable, Path(__file__).with_name("probe.py"), self.library])
+        if self.backend == "amd":
+            command = [sys.executable, Path(__file__).with_name("probe.py"), self.library]
+        else:
+            self.device.ready(self.idle_mib, wait_s=2)
+            self.env = pinning.bind(self.backend, self.pci, self.env, self.timeout)
+            self._bound = self.env.copy()
+            command = [sys.executable, "-I", pinning.PROBE, self.backend]
+        folder = self.run("identity", command)
         observed = load_object(folder / "stdout.log")
+        runtime = {"amd": "hip", "nvidia": "cuda", "intel": "level_zero"}[self.backend]
         if (
             type(observed.get("visible")) is not int
             or observed["visible"] != len(self.devices)
             or observed.get("pci") != self.pci
-            or type(observed.get("hip")) is not int
-            or observed["hip"] <= 0
+            or type(observed.get(runtime)) is not int
+            or observed[runtime] <= 0
         ):
-            raise ValueError("HIP did not confirm the selected GPUs in the requested order")
+            raise ValueError(f"{runtime.upper()} did not confirm the selected GPUs in the requested order")
+        if self.backend != "amd":
+            if observed.get("backend") != self.backend or not observed.get("runtime_key"):
+                raise ValueError("driver did not identify the selected hardware")
+            if self.backend == "intel" and self.arch != observed.get("arch"):
+                raise ValueError("PCI and Level Zero device IDs disagree")
+            self.arch = observed["arch"]
+            self.env["GPU_LAB_RUNTIME_KEY"] = observed["runtime_key"]
+            self._bound = self.env.copy()
         self.identity = {
             **observed,
+            "backend": self.backend,
             "device_key": ",".join(d.fingerprint() for d in self.devices),
             "arch": self.arch,
             "kernel": platform.release(),
@@ -189,14 +220,15 @@ class Session:
         }
         return self.identity
 
-    def run(self, label: str, argv, *, allow_nonzero=False) -> Path:
+    def run(self, label: str, argv, *, allow_nonzero=False, stdin=None) -> Path:
         if self.identity is None and label != "identity":
             raise ValueError("device identity must be confirmed before a workload")
-        current = discover(self.device.root)
+        current = discover(self.device.root, backend=self.backend)
         live = tuple(select(current, str(d.ordinal), d.pci) for d in self.devices)
         if live != self.devices:
             raise ValueError("GPU identity changed mid-session")
-        if self.env != group_environment(live, self.env):
+        expected = group_environment(live, self.env) if self.backend == "amd" else self._bound
+        if self.env != expected:
             raise ValueError("unexpected device mask before invocation")
         samples = {d.pci: d.ready(self.idle_mib, wait_s=2) for d in live}
         folder = self.out / label
@@ -213,8 +245,11 @@ class Session:
             "--alert-file",
             str(alert),
         ]
+        if self.backend != "amd":
+            guard.extend(["--backend", self.backend])
         for d in live:
-            guard.extend(["--vram-limit", f"{d.card}={int(samples[d.pci]['total_bytes'] * 0.95)}"])
+            key = d.card if self.backend == "amd" else d.pci
+            guard.extend(["--vram-limit", f"{key}={int(samples[d.pci]['total_bytes'] * 0.95)}"])
         guard.append("--")
         before = samples if len(live) > 1 else samples[self.pci]
         record = {"label": label, "argv": args, "before": before, "path": str(folder)}
@@ -222,10 +257,14 @@ class Session:
         save(folder / "invocation.json", record)
         start = time.monotonic()
         try:
-            rc = execute(guard + args, self.env, folder, self.timeout)
+            options = {"stdin": stdin} if stdin is not None else {}
+            rc = execute(guard + args, self.env, folder, self.timeout, **options)
             record["exit"] = rc
         finally:
-            after = {d.pci: d.sample() for d in live} if len(live) > 1 else self.device.sample()
+            try:
+                after = {d.pci: d.sample() for d in live} if len(live) > 1 else self.device.sample()
+            except (ValueError, OSError) as exc:
+                after = {"unavailable": str(exc)}
             record.update(elapsed_s=round(time.monotonic() - start, 4), after=after)
             save(folder / "invocation.json", record)
         if alert.exists():
@@ -241,23 +280,28 @@ def calibrate(session: Session, seconds: float):
     """Keep existing profiles intact. Only explicitly selected devices can take part."""
     card = session.device
     machine = session.out / "machine.json"
-    session.run(
-        "measure",
-        [
-            ROOT / "bin/gpu-lab-calibrate",
-            "--cards",
-            *session.pci.split(","),
-            "--primary",
-            card.pci,
-            "--machine",
-            machine,
-            "--results",
-            session.out / "raw",
-            "--seconds",
-            str(seconds),
-        ],
-    )
-    data = load_object(machine)
+    if session.backend == "amd":
+        session.run(
+            "measure",
+            [
+                ROOT / "bin/gpu-lab-calibrate",
+                "--cards",
+                *session.pci.split(","),
+                "--primary",
+                card.pci,
+                "--machine",
+                machine,
+                "--results",
+                session.out / "raw",
+                "--seconds",
+                str(seconds),
+            ],
+        )
+        data = load_object(machine)
+    else:
+        from gpu_lab.hardware.validation import torch_profile
+
+        data = torch_profile(session, seconds)
     data.update(kernel_card=card.pci, feedback_identity=session.identity)
     verify_scope(data, session.pci.split(","))
     save(machine, data)
@@ -286,8 +330,14 @@ def verify_scope(data: dict, addresses: list[str]):
         raise ValueError("calibration scope differs from the ordered selection")
     for pci in addresses:
         measurements = card_ceilings(data, pci)
-        for name in ("stream_gbps", "host_to_device_gbps", "dispatch_us", "graph_dispatch_us"):
+        for name in ("stream_gbps", "host_to_device_gbps", "dispatch_us"):
             measurements.need(name)
+        if data.get("feedback_identity", {}).get("backend") in {"nvidia", "intel"}:
+            measurements.need("matrix_tflops.fp16")
+            if "graph_dispatch_us" not in measurements.skipped:
+                measurements.need("graph_dispatch_us")
+        else:
+            measurements.need("graph_dispatch_us")
     for pair in pairs.values():
         parse_calibration({"calibration": pair}).need("link_gbps")
     if data.get("calibration") != select_calibration(cards, pairs, addresses[0]):
@@ -300,12 +350,19 @@ def verify_machine(machine: Path, identity: dict):
     if data.get("kernel_card") != addresses[0]:
         raise ValueError("calibration is for another card. Run gpu-lab feedback calibrate on the selected device")
     saved = data.get("feedback_identity")
-    if not isinstance(saved, dict) or any(
-        saved.get(k) != identity[k] for k in ("pci", "device_key", "arch", "kernel", "hip")
+    backend = identity.get("backend", "amd")
+    fields = ["pci", "device_key", "arch", "kernel"]
+    fields.extend({
+        "amd": ["hip"],
+        "nvidia": ["cuda", "runtime_key"],
+        "intel": ["level_zero", "driver", "runtime_key"],
+    }[backend])
+    if not isinstance(saved, dict) or saved.get("backend", "amd") != backend or any(
+        saved.get(k) != identity[k] for k in fields
     ):
         raise ValueError("missing or stale calibration identity. Recalibrate with gpu-lab feedback calibrate")
 
-    # Compare after the HIP probe, when the selected card has woken up. A change in
+    # Compare after the runtime probe, when the selected card has woken up. A change in
     # negotiated width or speed can invalidate a previously measured transfer rate.
     def layout(links):
         return [(d["pci"], d["max_width"], d["max_speed"], d["width"], d["speed"]) for d in links]

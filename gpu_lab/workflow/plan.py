@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from gpu_lab.calibrate.run import pci_address
 from gpu_lab.contract.engine import runner, spec
 from gpu_lab.contract.engine.metrics import load_map
+from gpu_lab.hardware import BACKENDS
 from gpu_lab.modelshape import load_shape
 from gpu_lab.sol.ceilings import load_ceilings
 from gpu_lab.sol.model import bits_per_class, check_workload, sol, workload_from_options
@@ -27,8 +28,11 @@ from gpu_lab.tuning.search_space import load_search_space
 
 SCHEMA = 1
 MODEL = {"config", "machine", "compute_dtype", "tp", "bits", "card"}
-DEVICE = {"device", "expect_pci", "idle_mib", "timeout", "lock"}
+DEVICE = {"backend", "device", "expect_pci", "idle_mib", "timeout", "lock"}
 REQUIRED = {
+    "engine": {"profile", "cases"},
+    "compile": {"backend"},
+    "verify": {"device"},
     "sol": {"phase", "batch", "context", "config", "machine", "compute_dtype"},
     "trace": {"path"},
     "kld": {"reference", "candidate"},
@@ -40,6 +44,9 @@ REQUIRED = {
     "tune": {"space"},
 }
 OPTIONS = {
+    "engine": DEVICE | {"warmup", "repeat", "concurrency", "max_tokens"},
+    "compile": {"targets", "blocks", "source", "kernel"},
+    "verify": DEVICE | {"probe_only", "performance", "seconds"},
     "sol": MODEL | {"chunk", "dispatches", "graph", "spec_depth", "step_ms"},
     "trace": {"steps", "categories", "copies"},
     "kld": set(),
@@ -52,15 +59,19 @@ OPTIONS = {
     "tune": set(),
 }
 LIMITS = {
+    "engine": {"max_p50_ms", "max_p95_ms", "max_p99_ms", "max_first_chunk_p95_ms",
+               "min_requests_per_s", "min_tokens_per_s"},
     "sol": {"max_floor_ms"},
     "trace": {"min_busy_pct", "max_step_ms"},
     "kld": {"max_kld_mean", "max_kld_p99", "min_top1_agreement"},
     "tune": {"min_valid_configurations"},
 }
-POSITIVE_INTS = {"tp", "batch", "context", "chunk", "steps", "pairs", "max_lds", "max_model_len", "max_num_seqs"}
-NONNEGATIVE_INTS = {"dispatches", "spec_depth", "idle_mib", "dynamic_lds"}
+POSITIVE_INTS = {"tp", "batch", "context", "chunk", "steps", "pairs", "max_lds", "max_model_len", "max_num_seqs",
+                 "repeat", "concurrency", "max_tokens"}
+NONNEGATIVE_INTS = {"dispatches", "spec_depth", "idle_mib", "dynamic_lds", "warmup"}
 POSITIVE_NUMBERS = {"step_ms", "timeout", "seconds", "margin_pct", "project_link_gbps"}
-FILES = {"config", "machine", "path", "copies", "reference", "candidate", "baseline", "runner", "space"}
+FILES = {"config", "machine", "path", "copies", "reference", "candidate", "baseline", "runner", "space",
+         "profile", "cases", "source"}
 
 
 @dataclass(frozen=True)
@@ -109,14 +120,17 @@ def validate_types(options):
         elif key in POSITIVE_NUMBERS:
             if not number(value) or value <= 0:
                 raise ValueError(f"{key} must be a finite positive number")
-        elif key == "graph":
+        elif key in {"graph", "probe_only", "performance"}:
             if type(value) is not bool:
-                raise ValueError("graph must be true or false")
+                raise ValueError(f"{key} must be true or false")
+        elif key == "blocks":
+            if not isinstance(value, list) or not value or not all(type(n) is int for n in value):
+                raise ValueError("blocks must be a nonempty list of integers")
         elif key == "bits":
             if not isinstance(value, dict) or not value or not all(number(v) for v in value.values()):
                 raise ValueError("bits must be a table of tensor classes and numbers")
             bits_per_class(value)
-        elif key in {"args", "only", "lock"}:
+        elif key in {"args", "only", "lock", "targets"}:
             if not isinstance(value, list) or not value or not all(text(v) for v in value):
                 raise ValueError(f"{key} must be a nonempty array of strings")
         elif not text(value):
@@ -145,6 +159,10 @@ def check_limits(tool, limits, options):
 def check_selection(options):
     """Validate the syntax offline. The guard must recheck the live topology."""
     names = options["device"].lower().split(",")
+    if "backend" in options and options["backend"] not in BACKENDS:
+        raise ValueError("backend must be amd, nvidia or intel")
+    if len(names) > 1 and options.get("backend") in {"nvidia", "intel"}:
+        raise ValueError("NVIDIA and Intel jobs support one device")
     pins = options.get("expect_pci", "").lower().split(",") if "expect_pci" in options else None
     if pins and len(pins) != len(names):
         raise ValueError("expect_pci must have one address for each requested device")
@@ -167,6 +185,10 @@ def resolve_inputs(tool, options, root, out, calibrations):
     generated = False
     if "device" in options:
         check_selection(options)
+        if tool in {"verify", "engine"} and "," in options["device"]:
+            raise ValueError(f"{tool} requires one GPU")
+    if tool == "verify" and options.get("probe_only") and options.get("performance"):
+        raise ValueError("probe_only and performance cannot be combined")
     for key in sorted(FILES & options.keys()):
         value = options[key]
         if key == "machine" and value.startswith("@"):
@@ -189,6 +211,21 @@ def resolve_inputs(tool, options, root, out, calibrations):
         if not generated:
             ceilings = load_ceilings(options["machine"], card=options.get("card"))
             sol(shape, options.get("bits", {}), ceilings, workload)
+    elif tool == "compile":
+        from gpu_lab.hardware import compiler
+
+        if options["backend"] not in BACKENDS:
+            raise ValueError("backend must be amd, nvidia or intel")
+        compiler.plan(argparse.Namespace(backend=options["backend"], target=options.get("targets"),
+                                         source=Path(options["source"]) if "source" in options else None,
+                                         kernel=options.get("kernel"), blocks=options.get("blocks")))
+    elif tool == "engine":
+        from gpu_lab.engines import guarded
+        from gpu_lab.engines.runner import DEFAULTS, prepare
+
+        job = prepare(Path(options["profile"]), Path(options["cases"]),
+                      **{k: v for k, v in options.items() if k in DEFAULTS})
+        guarded.validate(job, **{k: options[k] for k in (DEVICE - {"timeout"}) & options.keys()})
     elif tool == "trace":
         if "categories" in options:
             value = options["categories"]
@@ -241,12 +278,18 @@ def resolve_inputs(tool, options, root, out, calibrations):
 
 def arguments(tool, options, destination):
     """Use the same commands as an interactive run. The workflow owns all destinations."""
-    if tool == "calibrate":
-        argv = ["calibrate", "--out", str(destination / "results")]
+    if tool in {"calibrate", "compile", "verify"}:
+        argv = [tool, "--out", str(destination / "results")]
+        if tool == "compile":
+            argv.append("--json")
     elif tool in {"feedback", "probe"}:
         argv = ["feedback", "run" if tool == "feedback" else tool, "--out", str(destination / "results")]
     elif tool == "contract":
         argv = ["contract", "run", "--out", str(destination / "results")]
+    elif tool == "engine":
+        argv = ["engine", "--json"]
+        if "device" in options:
+            argv.extend(["--out", str(destination / "results")])
     elif tool == "kld":
         return [
             "kld",
@@ -271,9 +314,13 @@ def arguments(tool, options, destination):
             argv += [flag, *(f"{name}={bits}" for name, bits in value.items())]
         elif key in {"args", "lock"}:
             argv.extend(f"--{key.removesuffix('s')}={item}" for item in value)
+        elif key == "targets":
+            argv.extend(f"--target={item}" for item in value)
+        elif key == "blocks":
+            argv += [flag, *map(str, value)]
         elif key == "only":
             argv += [flag, *value]
-        elif key == "graph":
+        elif key in {"graph", "probe_only", "performance"}:
             if value:
                 argv.append(flag)
         else:
@@ -318,7 +365,7 @@ def load(path: Path, out: Path) -> Plan:
             argv = arguments(tool, options, out / "steps" / name)
             if tool == "contract" and not generated:
                 runner.inputs(runner.build_parser().parse_args(argv[1:]))
-            if tool == "calibrate":
+            if tool == "calibrate" or tool == "verify" and options.get("performance"):
                 calibrations.add(name)
             steps.append(Step(name, tool, tuple(argv), limits))
         except (ValueError, OSError, OverflowError, TypeError, KeyError) as e:

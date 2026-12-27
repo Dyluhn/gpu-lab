@@ -30,11 +30,19 @@ TEMPLATE_FILES = {
     "model": (),
     "server": ("smoke.yaml",),
     "kernel": (),
+    "engine": ("engine.toml", "cases.jsonl", "adapter.py"),
+    "python": ("engine.toml", "cases.jsonl", "predict.py"),
+    **{name: ("engine.toml", "cases.jsonl") for name in ("openai", "ollama", "http")},
 }
 DIRECTIONS = {
     "model": "Set the GPU address from 'gpu-lab devices' and supply your model's config.json.",
     "server": "Set the URL and model ID for a server you control.",
-    "kernel": "Review the worker, select an idle GPU and make ROCm PyTorch available to python3.",
+    "kernel": "Review the worker and select an idle GPU. Use python3 with ROCm, CUDA or XPU PyTorch.",
+    "engine": "Try the local classifier, then replace adapter.py and cases.jsonl with your own.",
+    "python": "Replace predict() with your SDK call and set its interpreter in engine.toml.",
+    "openai": "Set your OpenAI-compatible server URL and model in engine.toml. Review cases.jsonl.",
+    "ollama": "Name a model you have already installed in engine.toml. Review cases.jsonl.",
+    "http": "Map your API's request and response fields in engine.toml. Review cases.jsonl.",
 }
 DESCRIPTIONS = {
     "init": "Copy an editable example into a new or empty directory.",
@@ -52,7 +60,7 @@ def parser(command):
             "--template",
             choices=tuple(TEMPLATE_FILES),
             default="demo",
-            help="offline analysis, GPU calibration and modeling, an HTTP smoke test, or a PyTorch worker",
+            help="demo, a local engine, OpenAI chat, Ollama, custom HTTP, a contract, GPU calibration or a worker",
         )
     if command == "run":
         p.add_argument(

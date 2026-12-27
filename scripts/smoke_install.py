@@ -20,6 +20,7 @@ import modelshape
 from gpu_lab import __version__
 from gpu_lab.cli import MODULES
 from gpu_lab.contract.engine.fake_server import FakeServer
+from gpu_lab.engines import evaluate
 from gpu_lab.modelshape import register_family
 from gpu_lab.paths import PACKAGE, ROOT
 
@@ -28,6 +29,7 @@ def smoke(work: Path):
     assert ROOT == PACKAGE and ROOT.parent.name in {"site-packages", "dist-packages"}, ROOT
     assert version("gpu-lab") == __version__
     assert modelshape.register_family is register_family
+    assert evaluate(lambda r: sum(r["input"]), [{"input": [1, 2], "expected": 3}])["exit_code"] == 0
     assert hasattr(trace, "Trace"), "standard library trace module was shadowed"
     assert (ROOT / "trace/counter_probe.hip").is_file()
     assert (ROOT / "radiance/harness/tools/gates/speed/run_pass.sh").is_file()
@@ -75,10 +77,22 @@ def smoke(work: Path):
 
     run("init", "kernel", "--template", "kernel")
     assert os.access(work / "kernel/torch_worker.py", os.X_OK)
+    for backend in ("amd", "nvidia", "intel"):
+        plan = json.loads(run("compile", "--backend", backend, "--dry-run", "--json"))
+        assert plan["targets"] and plan["blocks"] == [32, 64, 128] and not plan["runtime_tested"]
+    for template in ("python", "engine", "openai", "http", "ollama"):
+        run("init", template, "--template", template)
+        assert "gpu-lab engine" in run("run", template, "--dry-run")
+        if template in {"python", "engine"}:
+            result = json.loads(run("run", template, "--json"))
+            assert result["verdict"] == "pass" and result["steps"][0]["metrics"]["assertions"] >= 6
     run("init", "model", "--template", "model")
     run("init", "server", "--template", "server")
     plan = work / "server/gpu-lab.toml"
     with FakeServer() as server:
+        result = json.loads(run("engine", "--url", server.url, "--model", "toy", "--stream",
+                                "--prompt", "sample", "--max-tokens", "4", "--json"))
+        assert result["metrics"]["output_tokens"] == 4 and "first_chunk_p95_ms" in result["metrics"]
         plan.write_text(plan.read_text().replace("http://127.0.0.1:8000", server.url))
         result = json.loads(run("run", plan, "--json"))
         assert result["verdict"] == "pass" and result["steps"][0]["metrics"]["pass"] > 0

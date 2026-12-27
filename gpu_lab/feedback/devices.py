@@ -1,4 +1,4 @@
-"""Read-only discovery. A GPU number is a KFD ordinal, never a DRM card suffix."""
+"""Passive PCI discovery. Ordinals are backend-local, never DRM card suffixes."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gpu_lab.calibrate.run import gfx_name
+from gpu_lab.hardware import BACKENDS
+from gpu_lab.hardware.telemetry import monitor
 
 
 def _read(path: Path) -> str:
@@ -20,6 +22,7 @@ def _read(path: Path) -> str:
 
 @dataclass(frozen=True)
 class Device:
+    backend = "amd"
     pci: str
     ordinal: int
     arch: str
@@ -71,8 +74,13 @@ class Device:
             "power_state": _read(self.path / "power/runtime_status"),
         }
 
-    def public(self):
+    def public(self, *, live=False):
+        counters = self.sample() if live or self.backend == "amd" else {
+            "busy_pct": None, "used_bytes": None, "total_bytes": None,
+            "power_state": _read(self.path / "power/runtime_status"),
+        }
         return {
+            "backend": self.backend,
             "pci": self.pci,
             "ordinal": self.ordinal,
             "arch": self.arch,
@@ -81,7 +89,7 @@ class Device:
             "device_key": self.fingerprint(),
             "connectors": self.connectors(),
             "links": self.links(),
-            **self.sample(),
+            **counters,
         }
 
     def environment(self, parent: dict) -> dict:
@@ -120,10 +128,73 @@ class Device:
             time.sleep(0.15)
 
 
-def discover(root: Path = Path("/sys")) -> list[Device]:
+@dataclass(frozen=True)
+class VendorDevice(Device):
+    """An NVIDIA or Intel display/compute controller. No vendor calls during discovery."""
+
+    backend: str
+
+    def environment(self, parent):
+        raise ValueError("runtime masks for this backend must be resolved under reservation")
+
+    def sample(self):
+        with monitor(self.backend, self.pci) as reader:
+            return {**reader.sample(), "power_state": _read(self.path / "power/runtime_status")}
+
+    def ready(self, idle_mib, wait_s=0):
+        deadline = time.monotonic() + wait_s
+        while True:
+            sample = self.sample()
+            if sample.get("display_active") or self.connectors():
+                raise ValueError(f"{self.pci} has an active display")
+            if not sample["clients"] and sample["used_bytes"] <= idle_mib * 2**20 and sample["busy_pct"] <= 5:
+                return sample
+            if time.monotonic() >= deadline:
+                raise ValueError(
+                    f"{self.pci} in use ({sample['clients']} GPU clients, {sample['busy_pct']:.1f}% busy, "
+                    f"{sample['used_bytes'] / 2**20:.1f} MiB allocated). Leave existing work running"
+                )
+            time.sleep(0.15)
+
+
+def discover(root: Path = Path("/sys"), *, backend=None) -> list[Device]:
+    if backend is not None and backend not in BACKENDS:
+        raise ValueError(f"unknown hardware backend {backend}")
+    devices = _amd(root) if backend in (None, "amd") else []
+    if backend == "amd":
+        return devices
+    counts = {"intel": 0, "nvidia": 0}
+    for path in sorted((root / "bus/pci/devices").glob("*")):
+        if not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", path.name):
+            continue
+        cls = _read(path / "class").lower()
+        if not cls.startswith("0x03") and not (
+            cls.startswith("0x12") and (path / "driver").resolve().name in {"xe", "i915", "nvidia"}
+        ):
+            continue
+        vendor = {"0x10de": "nvidia", "0x8086": "intel"}.get(_read(path / "vendor").lower())
+        if not vendor or backend and backend != vendor:
+            continue
+        pci_id = _read(path / "device").lower().removeprefix("0x")
+        if not re.fullmatch("[0-9a-f]{4}", pci_id):
+            raise ValueError(f"{path.name}: missing PCI device ID")
+        drm = path / "drm"
+        cards = [p.name for p in drm.glob("card*") if re.fullmatch(r"card\d+", p.name)]
+        render = [p.name for p in drm.glob("renderD*") if re.fullmatch(r"renderD\d+", p.name)]
+        if len(cards) > 1 or len(render) > 1:
+            raise ValueError(f"{path.name}: ambiguous DRM topology")
+        devices.append(VendorDevice(
+            path.name, counts[vendor], f"{vendor}-{pci_id}", next(iter(cards), ""),
+            next(iter(render), ""), path.name, int(pci_id, 16), root, vendor,
+        ))
+        counts[vendor] += 1
+    return devices
+
+
+def _amd(root: Path) -> list[Device]:
     nodes = root / "class/kfd/kfd/topology/nodes"
     if not nodes.is_dir():
-        raise ValueError("no KFD topology found")
+        return []
     devices = []
     for node in sorted((p for p in nodes.iterdir() if p.name.isdigit()), key=lambda p: int(p.name)):
         props = dict(l.split() for l in (node / "properties").read_text().splitlines() if len(l.split()) == 2)
@@ -163,7 +234,7 @@ def discover(root: Path = Path("/sys")) -> list[Device]:
 def select(devices: list[Device], requested: str, expected: str | None = None) -> Device:
     candidates = [dev for dev in devices if requested.lower() in {str(dev.ordinal), dev.pci}]
     if len(candidates) != 1:
-        raise ValueError(f"no unique GPU for {requested!r}. Run gpu-lab feedback devices")
+        raise ValueError(f"no unique GPU for {requested!r}. Use --backend or a PCI address from 'gpu-lab devices'")
     card = candidates[0]
     if expected is not None and card.pci != expected.lower():
         raise ValueError(f"device {requested} is {card.pci}, expected {expected}. Check the current topology")
@@ -171,7 +242,9 @@ def select(devices: list[Device], requested: str, expected: str | None = None) -
         raise ValueError("ambiguous GPU identifier")
     if card.connectors():
         raise ValueError(f"{card.pci} has connected displays. Select a non-display GPU")
-    if not card.arch.startswith(("gfx11", "gfx12")):
+    if card.backend == "intel" and not (card.card and card.render):
+        raise ValueError(f"{card.pci}: Intel jobs require identifiable DRM and render nodes")
+    if card.backend == "amd" and not card.arch.startswith(("gfx11", "gfx12")):
         raise ValueError(f"{card.pci}: unsupported target {card.arch}")
     return card
 
@@ -185,6 +258,8 @@ def select_group(devices: list[Device], requested: str, expected: str | None = N
     group = tuple(select(devices, name, pin) for name, pin in zip(names, pins, strict=True))
     if len({d.pci for d in group}) != len(group):
         raise ValueError("each PCI address must occur only once in the selection")
+    if len(group) > 1 and any(d.backend != "amd" for d in group):
+        raise ValueError("NVIDIA and Intel guarded jobs require a single GPU")
     return group
 
 

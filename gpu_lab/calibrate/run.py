@@ -272,6 +272,8 @@ def select_calibration(cards: dict, pairs: dict, primary: str) -> dict:
     for name in ("stream_gbps", "host_to_device_gbps"):
         selected[name] = min((card[name] for card in cards.values()), key=lambda e: e["value"])
     for name in ("matrix_tflops", "dispatch_us", "graph_dispatch_us"):
+        if name == "graph_dispatch_us" and name in cards[primary].get("skipped", {}):
+            continue
         selected[name] = cards[primary][name]
     if cards[primary].get("skipped"):
         selected["skipped"] = cards[primary]["skipped"]

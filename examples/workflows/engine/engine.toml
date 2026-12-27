@@ -1,0 +1,5 @@
+schema = 1
+protocol = "stdio"
+# Replace $python with the path to your engine's interpreter for an external SDK.
+command = ["$python", "-u", "adapter.py"]
+model = "toy-classifier"

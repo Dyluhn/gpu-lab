@@ -1,0 +1,6 @@
+schema = 1
+protocol = "python"
+script = "predict.py"
+# Set this to your engine's Python to use packages in a separate environment.
+# interpreter = "/path/to/venv/bin/python"
+model = "example-linear"

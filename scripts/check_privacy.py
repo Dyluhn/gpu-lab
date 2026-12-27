@@ -25,6 +25,7 @@ ALLOWED = (
     re.compile(r"/home/(user|runner|you|USER|\$USER|<[^>]*>)\b"),
     re.compile(r"[A-Za-z0-9._%+-]+@(example\.(com|org)|users\.noreply\.github\.com)\b"),
     re.compile(r"GPU-(1234567890abcdef|0{16}|<[^>]*>)"),
+    re.compile(r"GPU-01234567-89ab-cdef-0123-456789abcdef\b"),  # synthetic driver fixture
 )
 
 RULES = (
@@ -35,7 +36,7 @@ RULES = (
     ("private-ip", re.compile(r"\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}"
                               r"|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})\b")),
     ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")),
-    ("gpu-serial", re.compile(r"\bGPU-[0-9a-fA-F]{16}\b")),
+    ("gpu-serial", re.compile(r"\bGPU-(?:[0-9a-f]{16}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b", re.I)),
     ("secret", re.compile(r"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|\bsk-[A-Za-z0-9_-]{20,}"
                           r"|\bhf_[A-Za-z0-9]{20,}|\bAKIA[0-9A-Z]{16}\b|\bxox[abps]-[A-Za-z0-9-]{10,}"
                           r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")),
