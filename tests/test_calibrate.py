@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 
@@ -350,6 +351,14 @@ def test_peer_retains_per_rank_minimum(peer_run):
     assert result["a_to_b_gbps"]["value"] == 24.5
 
 
+def assert_guarded_commands(output, expected):
+    commands = [shlex.split(line) for line in output.splitlines() if line.startswith("env ")]
+    assert len(commands) == expected
+    for command in commands:
+        pos = command.index(str(run.ROOT / "bin/gpu-guard"))
+        assert command[pos + 1] == "run"
+
+
 def test_dry_run_prints_plan_without_reading_or_executing_gpu(tmp_path, monkeypatch, capsys):
     def forbidden(*args, **kwargs):
         pytest.fail("dry-run touched GPU execution or GPU sysfs")
@@ -373,7 +382,7 @@ def test_dry_run_prints_plan_without_reading_or_executing_gpu(tmp_path, monkeypa
     output = capsys.readouterr().out
     assert status == 0
     assert "DRY-RUN" in output
-    assert output.count("gpu-guard run") == 9
+    assert_guarded_commands(output, 9)
     assert "<UUID-for-" in output
     assert built == {"archs": ["gfx1201"], "names": list(run.METRICS)}
     assert not machine.exists()
@@ -396,7 +405,7 @@ def test_single_card_dry_run_skips_peer_and_builds_for_detected_arch(tmp_path, m
     assert status == 0
     assert built == {"archs": ["gfx1103"], "names": ["stream", "h2d", "wmmapeak", "dispatch"]}
     assert "SKIP peer" in output
-    assert output.count("gpu-guard run") == 4
+    assert_guarded_commands(output, 4)
 
 
 @pytest.mark.slow

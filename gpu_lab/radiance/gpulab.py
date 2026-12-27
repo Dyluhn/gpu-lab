@@ -630,14 +630,6 @@ def contract_file(name):
     return p.resolve()
 
 
-def one_word(value, what):
-    """run_pass.sh splits SPEED_CONTRACT_ARGS on spaces, so every argument must be one word."""
-    text = str(value)
-    if not text or any(c.isspace() for c in text):
-        raise Refused(f"{what} {text!r}: contract arguments reach the runner one word each")
-    return text
-
-
 def contract_spec():
     """contract/engine/spec.py of this checkout (PyYAML, as the contract runner needs): the runner's check names and
     its contract reader, so a wrong --only or contract is refused before any lock."""
@@ -672,7 +664,9 @@ def contract_args(a, keys, machine_path, depth, only):
                  "--compute-dtype", a.compute_dtype] + (["--bits", *a.bits] if a.bits else [])
         args += link_projection(a.project_link_gbps, machine_path, tp)
         args += single_card(a, machine_path, tp)
-    return [one_word(w, "contract argument") for w in args]
+    if any(not str(w) or not str(w).isprintable() for w in args):
+        raise Refused("contract arguments must be nonempty and printable")
+    return list(map(str, args))
 
 
 def single_card(a, machine_path, tp):
@@ -698,7 +692,7 @@ def link_projection(given, machine_path, tp):
 
 def contract_env(contract, args):
     return {"SPEED_CONTRACT_BIN": str(CONTRACT_BIN), "SPEED_CONTRACT": str(contract), "SPEED_CONTRACT_MODEL": "m",
-            "SPEED_CONTRACT_ARGS": " ".join(args)}
+            "SPEED_CONTRACT_ARGS": shlex.join(args)}
 
 
 def contract_verdict(rc, pass_dir, dry):

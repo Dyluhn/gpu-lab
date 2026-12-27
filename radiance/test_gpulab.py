@@ -634,11 +634,11 @@ def dry_passes(out):
     """Each run_pass.sh a dry run prints, in order: label -> (its environment, its SPEED_CONTRACT_ARGS words)."""
     found = {}
     for line in out.splitlines():
-        if "run_pass.sh " in line:
+        if "run_pass.sh" in line:
             words = gpulab.shlex.split(line)
             i = next(k for k, w in enumerate(words) if w.endswith("run_pass.sh"))
             env = dict(w.split("=", 1) for w in words[:i])
-            found[words[i + 2]] = (env, env.get("SPEED_CONTRACT_ARGS", "").split())
+            found[words[i + 2]] = (env, gpulab.shlex.split(env.get("SPEED_CONTRACT_ARGS", "")))
     return found
 
 
@@ -1412,7 +1412,7 @@ class ContractWiring(unittest.TestCase):
         self.assertEqual(env_value(out, "SPEED_STEPS"), "contract")
         self.assertEqual(env_value(out, "SPEED_CONTRACT"), str((HERE.parent / "contract/contracts/fast.yaml").resolve()))
         self.assertEqual(env_value(out, "SPEED_CONTRACT_BIN"), str(HERE.parent / "bin/gpu-lab-contract"))
-        args = env_value(out, "SPEED_CONTRACT_ARGS").split()
+        args = gpulab.shlex.split(env_value(out, "SPEED_CONTRACT_ARGS"))
         self.assertEqual(args[args.index("--max-num-seqs") + 1], "8")      # the profile's, so `max` means this server
         self.assertEqual(args[args.index("--spec-depth") + 1], "0")
         self.assertNotIn("--config", args)                                  # no SOL inputs given
@@ -1427,13 +1427,46 @@ class ContractWiring(unittest.TestCase):
         self.assertEqual(gpulab.read_yaml(printed_yaml(out, "c-spec3"), "p")["models"]["m"]["num-speculative-tokens"],
                          "3")
 
+    def test_contract_arguments_survive_spaces_and_quotes_in_paths(self):
+        with tempfile.TemporaryDirectory(prefix="GPU Lab ") as t:
+            model_config = str(Path(t) / "a model's [config].json")
+            metrics = Path(t) / "map with spaces.json"
+            with unittest.mock.patch.object(gpulab, "METRICS_MAP", metrics):
+                rc, out, err = self.contract(t, "--config", model_config, "--compute-dtype", "fp16")
+            self.assertEqual(rc, 0, err)
+            extra = dry_passes(out)["c"][1]
+            self.assertEqual(extra[extra.index("--config") + 1], model_config)
+            self.assertEqual(extra[extra.index("--metrics-map") + 1], str(metrics))
+
+    def test_contract_step_forwards_literal_argv_and_propagates_execution_errors(self):
+        with tempfile.TemporaryDirectory(prefix="GPU Lab ") as t:
+            out = Path(t) / "results here"
+            runner = Path(t) / "contract runner"
+            contract = Path(t) / "fast tier.yaml"
+            runner.write_text('#!/bin/sh\nprintf \'%s\\n\' "$@" > "$CAPTURE"\nexit "$CODE"\n')
+            runner.chmod(0o755)
+            capture = Path(t) / "argv"
+            args = ["--config", str(Path(t) / "a model's * config.json"), "--only", "features"]
+            env = {**os.environ, **gpulab.contract_env(contract, args),
+                   "SPEED_CONTRACT_BIN": str(runner), "CAPTURE": str(capture)}
+            program = HERE / "harness/tools/gates/speed/contract_step.py"
+            url = "http://127.0.0.1:8000"
+            for code, expected in [(0, 0), (1, 0), (3, 0), (2, 2), (4, 4)]:
+                run = subprocess.run([sys.executable, program, out, url], env=dict(env, CODE=str(code)),
+                                     text=True, capture_output=True, check=False)
+                self.assertEqual(run.returncode, expected, run.stderr)
+                self.assertEqual((out / "rc").read_text().strip(), str(code))
+                self.assertEqual(capture.read_text().splitlines(), [
+                    "run", "--url", url, "--model", "m", "--contract", str(contract), "--out", str(out), *args
+                ])
+
     def test_sol_inputs_carry_the_runs_tp_and_the_machine_file(self):
         with tempfile.TemporaryDirectory() as t:
             rc, out, err = self.contract(t, "--config", "/cfg/config.json", "--compute-dtype", "fp16",
                                          "--bits", "experts=4")
             machine_path = str(Path(t) / "machine.json")
         self.assertEqual(rc, 0, err)
-        args = env_value(out, "SPEED_CONTRACT_ARGS").split()
+        args = gpulab.shlex.split(env_value(out, "SPEED_CONTRACT_ARGS"))
         for flag, value in (("--config", "/cfg/config.json"), ("--machine", machine_path), ("--tp", "2"),
                             ("--compute-dtype", "fp16"), ("--bits", "experts=4")):
             self.assertEqual(args[args.index(flag) + 1], value, flag)
@@ -1442,7 +1475,7 @@ class ContractWiring(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             rc, out, err = self.contract(t, "--only", "cache", "cancel")
         self.assertEqual(rc, 0, err)
-        args = env_value(out, "SPEED_CONTRACT_ARGS").split()
+        args = gpulab.shlex.split(env_value(out, "SPEED_CONTRACT_ARGS"))
         self.assertEqual(args[args.index("--only") + 1:args.index("--only") + 3], ["cache", "cancel"])
         with tempfile.TemporaryDirectory() as t:
             rc, out, err = self.contract(t, "--only", "cache", "preemptoin")

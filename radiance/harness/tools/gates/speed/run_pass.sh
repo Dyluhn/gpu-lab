@@ -132,7 +132,7 @@
 #   SPEED_CONTRACT_BIN  the contract runner (gpu-lab's bin/gpu-lab-contract); required when SPEED_STEPS names contract
 #   SPEED_CONTRACT      the contract file (gpu-lab's contract/contracts/*.yaml); required with it
 #   SPEED_CONTRACT_MODEL the model id the runner asks for (default m, the entry gpu-lab's 2.x file names)
-#   SPEED_CONTRACT_ARGS more runner arguments, one word each (SOL inputs, --spec-depth, --max-num-seqs, ...)
+#   SPEED_CONTRACT_ARGS shell-quoted runner arguments (SOL inputs, --spec-depth, --max-num-seqs, ...)
 #   SPEED_CSTEP2_LEVELS "1 2 4 8": cstep2's concurrency levels, in the order it runs them (recorded in pass.json)
 #   SPEED_CSTEP2_MT     3000: tokens each cstep2 sequence generates (above)
 #   SPEED_CSTEP2_DISTINCT 0 (default): radiance's scripts/cstep2.sh. 1: cstep2_distinct.sh beside this script, the same
@@ -519,12 +519,7 @@ if [ "$verdict" != failed ]; then
                        --tokens "$SPEED_TTFT_TOKENS" --conc 1 --warmup 6 --reps 9 --out "$pd/steps/ttft-c1.json"
     [ -n "${SKIP_PREFILL:-}" ] || step ttft-c8  900  python3 "$here/ttft.py" --url "http://127.0.0.1:$P" --corpus "$pd/fnpf-corpus.txt" \
                        --tokens "$SPEED_TTFT_TOKENS" --conc 8 --warmup 1 --reps 4 --out "$pd/steps/ttft-c8.json"
-    # shellcheck disable=SC2086  # SPEED_CONTRACT_ARGS is one argument per word by construction
-    want contract && step contract 14400 sh -c 'mkdir -p "$0"; "$@"; rc=$?; echo "$rc" > "$0/rc"
-                                                   case $rc in 0|1|3) exit 0 ;; esac; exit "$rc"' \
-                         "$pd/contract" "$SPEED_CONTRACT_BIN" run --url "http://127.0.0.1:$P" \
-                         --model "${SPEED_CONTRACT_MODEL:-m}" --contract "$SPEED_CONTRACT" --out "$pd/contract" \
-                         ${SPEED_CONTRACT_ARGS:-}
+    want contract && step contract 14400 python3 "$here/contract_step.py" "$pd/contract" "http://127.0.0.1:$P"
 fi
 t_end=$(date '+%Y-%m-%d %H:%M:%S'); load_end=$(load1); mem_end=$(mem_avail_gib); swap_end=$(swap_used_gib)
 sha256sum "$pd/fnpf-corpus.txt" /dev/shm/fnconc-corpus.txt 2>/dev/null | sed 's/^/corpus_sha256: /' >> "$pd/provenance.txt" || true

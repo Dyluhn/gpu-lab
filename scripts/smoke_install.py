@@ -31,6 +31,7 @@ def smoke(work: Path):
     assert hasattr(trace, "Trace"), "standard library trace module was shadowed"
     assert (ROOT / "trace/counter_probe.hip").is_file()
     assert (ROOT / "radiance/harness/tools/gates/speed/run_pass.sh").is_file()
+    assert (ROOT / "radiance/harness/tools/gates/speed/contract_step.py").is_file()
     assert len(list((ROOT / "calibrate").glob("*.hip"))) >= 5
     lab = Path(sysconfig.get_path("scripts")) / "gpu-lab"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GPU_LAB_", "PYTHON"))}

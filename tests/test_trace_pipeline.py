@@ -76,8 +76,9 @@ def test_trace_capture_requires_target_command(tmp_path):
 def test_trace_capture_dry_run_preserves_command_arguments(tmp_path):
     proc = subprocess.run([str(TRACE_STEP_SH), "capture", "--out-dir", str(tmp_path), "--dry-run", "--",
                            "some-engine", "--model", "model with spaces"], capture_output=True, text=True, check=True)
-    assert "gpu-guard run -- rocprofv3" in proc.stdout
-    assert shlex.split(proc.stdout.split("Dry run: ", 1)[1])[-3:] == ["some-engine", "--model", "model with spaces"]
+    command = shlex.split(proc.stdout.split("Dry run: ", 1)[1])
+    assert command[:4] == [str(ROOT / "bin/gpu-guard"), "run", "--", "rocprofv3"]
+    assert command[-3:] == ["some-engine", "--model", "model with spaces"]
 
 
 def test_guidellm_requires_model():
