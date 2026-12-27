@@ -1,0 +1,75 @@
+# Synthetic measurements for an offline walkthrough. Rename or replace every workload and goal.
+schema = 1
+name = "Serving performance"
+source = "paired"
+synthetic = true
+baseline = "reference-01"
+pairs = 4
+min_gain_pct = 3
+max_regression_pct = 1
+max_drift_pct = 5
+goal = "interactive"
+# require_lean = true
+
+[identity]
+gpu = "Example GPU"
+engine = "Example runtime"
+model = "Toy decoder"
+runtime = "simulated-1"
+
+# Every member of the chosen goal must improve. Every other metric is protected.
+[goals]
+interactive = ["single", "busy"]
+ingestion = ["prompt"]
+drafting = ["draft"]
+multimodal = ["image"]
+mixed = ["busy", "prompt", "image"]
+
+[directions]
+step_ms = "lower"
+p95_ms = "lower"
+tokens_per_s = "higher"
+images_per_s = "higher"
+
+[calibration]
+machine = "machine.json"
+config = "config.json"
+compute_dtype = "fp16"
+
+[workloads.single]
+metric = "step_ms"
+guards = ["p95_ms"]
+oracle = "decode-v1"
+max_error = 0
+conditions = { concurrency = 1, context = 4096, output_tokens = 64 }
+model = { phase = "decode", batch = 1, context = 4096, dispatches = 100 }
+variants = { packed = { bits = { dense_mlp = 8, attention = 8 } } }
+
+[workloads.busy]
+metric = "step_ms"
+guards = ["p95_ms"]
+oracle = "decode-v1"
+max_error = 0
+conditions = { concurrency = 5, context = 4096, output_tokens = 64 }
+model = { phase = "decode", batch = 5, context = 4096, dispatches = 100 }
+variants = { packed = { bits = { dense_mlp = 8, attention = 8 } } }
+
+[workloads.prompt]
+metric = "step_ms"
+oracle = "prefill-v1"
+max_error = 0.0001
+conditions = { prompt_tokens = 512 }
+model = { phase = "prefill", batch = 1, context = 512, dispatches = 125 }
+
+[workloads.draft]
+metric = "tokens_per_s"
+oracle = "accepted-text-v1"
+max_error = 0
+conditions = { spec_enabled = true, draft_observed = true, output_tokens = 128 }
+
+[workloads.image]
+metric = "images_per_s"
+guards = ["p95_ms"]
+oracle = "caption-v1"
+max_error = 0
+conditions = { images = 4, resolution = "1024x1024" }

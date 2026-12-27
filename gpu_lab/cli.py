@@ -14,6 +14,7 @@ from gpu_lab import __version__
 # Module paths are fixed here. No user input is used as an import name.
 COMMANDS = {
     "Get started": {
+        "guide": ("guide", "Read the offline agent handbook, checks and performance recipes"),
         "doctor": ("doctor", "Check the installation and optional GPU tools"),
         "demo": ("workflow.cli", "Run a small offline example with synthetic data"),
         "init": ("workflow.cli", "Create an editable workflow in a new directory"),
@@ -21,6 +22,7 @@ COMMANDS = {
         "report": ("workflow.cli", "Read a saved workflow report without repeating work"),
     },
     "Measure and analyze": {
+        "perf": ("perf.cli", "Screen an edit, locate modeled gaps and protect performance across workloads"),
         "devices": ("doctor", "List AMD, NVIDIA and Intel GPUs and their PCI addresses"),
         "verify": ("feedback.cli", "Check one GPU and write an optional-to-share validation report"),
         "calibrate": ("feedback.cli", "Measure an idle GPU and save a new machine profile"),

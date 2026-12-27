@@ -5,6 +5,28 @@ on:
 permissions:
   contents: read
 jobs:
+  lean:
+    name: Performance proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify the pinned Lean compiler
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst
+          echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$PWD/lean-4.34.1-linux/bin" >> "$GITHUB_PATH"
+      - run: python -m pip install pyyaml pytest==9.0.3
+      - name: Check both proofs and reject false claims
+        run: GPU_LAB_REQUIRE_LEAN=1 python -m pytest -q tests/test_perf_lean.py
+
   compile:
     name: Offline kernels (${{ matrix.backend }})
     runs-on: ubuntu-26.04

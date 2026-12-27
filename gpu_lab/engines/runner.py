@@ -75,8 +75,11 @@ def matches(value, expected, atol):
 def measure(client, case, index, case_index, options):
     start = time.monotonic()
     reply = client.request(index, case["input"], options["max_tokens"], options["timeout"])
-    elapsed = time.monotonic() - start
+    end = time.monotonic()
+    elapsed = end - start
     row = {"id": index, "case": case_index + 1, "latency_ms": elapsed * 1000}
+    if options["concurrency"] > 1:
+        row["_interval"] = (start, end)
     if reply.first is not None:
         row["first_chunk_ms"] = (reply.first - start) * 1000
     if reply.tokens is not None:
@@ -109,6 +112,20 @@ def summary(rows, elapsed):
         metrics["output_tokens"] = sum(r["output_tokens"] for r in rows)
         metrics["tokens_per_s"] = metrics["output_tokens"] / elapsed
     return metrics
+
+
+def peak_overlap(samples):
+    """Count simultaneous client requests. Warmups and response matching are outside the intervals."""
+    events = []
+    for row in samples:
+        start, end = row.pop("_interval")
+        if end > start:
+            events.extend(((start, 1), (end, -1)))
+    current = peak = 0
+    for _, delta in sorted(events):
+        current += delta
+        peak = max(peak, current)
+    return peak
 
 
 def run(job, *, client=None):
@@ -148,6 +165,7 @@ def run(job, *, client=None):
                 task.result()
         elapsed = time.monotonic() - start
         metrics = summary(rows, elapsed)
+        metrics["peak_in_flight"] = peak_overlap(rows) if pool else 1
         result.update(metrics=metrics, elapsed_s=elapsed, verdict="pass", exit_code=0)
         if metrics["mismatches"]:
             result.update(verdict="fail", exit_code=1, reason="output assertion failed")
@@ -160,6 +178,9 @@ def run(job, *, client=None):
         client.close()
         if pool is not None:
             pool.shutdown(wait=True, cancel_futures=True)
+    if pool:
+        for row in rows:
+            row.pop("_interval", None)
     rows.sort(key=lambda r: r["id"])
     return result
 

@@ -71,6 +71,13 @@ generation settings, concurrency and warm-up conditions for a comparison.
 Each step measures end-to-end client behavior. Use [paired worker tests](FEEDBACK.md)
 when you need a decision that accounts for timing variability.
 
+For a paired comparison with persistent regression checks, try
+`gpu-lab init lab --template comparison` and `gpu-lab run lab`. It times
+two CPU classifiers and checks every answer. Replace `reference.toml` and
+`candidate.toml` with profiles for the same workload, edit the cases and set
+your conditions in `performance.toml`. See [live performance checks](PERFORMANCE.md#connect-a-running-engine-or-a-local-model)
+for load levels, protected metrics and build identity.
+
 ## Reusable cases
 
 Supply one JSON object per line. Each line requires `input`. Add either
@@ -305,7 +312,9 @@ startup and model load. Use a persistent adapter to amortize those costs.
 
 - `--warmup N` sends unmeasured requests before `--repeat N` full passes.
   `--concurrency N` caps in-flight requests. Python and stdio adapters use one
-  persistent process and require a concurrency of one.
+  persistent process and require a concurrency of one. `peak_in_flight` is the
+  largest number of overlapping measured client calls. Server-side batching
+  requires separate instrumentation.
 - Timings include client overhead. The first measured request includes any
   initial loading when warm-up is zero. A streaming measurement starts with
   the first nonempty text chunk. A chunk can carry several tokens.

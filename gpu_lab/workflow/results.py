@@ -15,6 +15,16 @@ VERDICTS = {0: "pass", 1: "fail", 2: "error", 3: "incomplete", 130: "interrupted
 
 
 def describe(tool: str, data: dict) -> tuple[dict, str]:
+    if tool == "perf":
+        targets = [r for r in data["rows"] if r["target"]]
+        metrics = {
+            "performance": data["verdict"], "goal": data["plan"]["goal"],
+            "targets": len(data["plan"]["targets"]), "achieved": sum(r["status"] == "gain" for r in targets),
+            "workloads": len(data["plan"]["workloads"]), "checked": len(data["checks"]),
+            "protected": sum(r["status"] == "protected" for r in data["rows"]),
+            "proof": data["proof"]["status"],
+        }
+        return metrics, f"{data['verdict']} — {data['reason']}"
     if tool == "engine":
         from gpu_lab.engines.runner import describe as engine_description
 
@@ -122,7 +132,7 @@ def summarize(step, out: Path, code: int) -> dict:
         reason = "interrupted" if code == 130 else "tool failed"
         if step.tool == "lds" and stdout.stat().st_size:
             reason = load_object(stdout).get("error") or reason
-        elif stdout.stat().st_size and step.tool in {"feedback", "calibrate", "probe", "engine", "verify", "compile"}:
+        elif stdout.stat().st_size and step.tool in {"feedback", "calibrate", "probe", "engine", "verify", "compile", "perf"}:
             reason = load_object(stdout).get("reason", reason)
         elif err := (folder / "stderr.log").read_text(errors="replace").strip():
             reason = err.splitlines()[-1][:500]
@@ -134,6 +144,12 @@ def summarize(step, out: Path, code: int) -> dict:
         # A normal filename for downstream scripts regardless of native stdout mode.
         evidence = folder / "result.json"
         shutil.copyfile(stdout, evidence)
+    if step.tool == "perf":
+        # Copy this attempt, so archived reports never point at a later winner.
+        src = Path(data["directory"])
+        for name in ("report.html", "measurements.json", "Performance.lean"):
+            if name != "Performance.lean" or data["proof"]["status"] == "proved":
+                shutil.copyfile(src / name, folder / name)
     metrics, detail = describe(step.tool, data)
     if not isinstance(metrics, dict) or any(not (number(v) or text(v)) for v in metrics.values()):
         raise ValueError("expected finite numbers or labels in step metrics")

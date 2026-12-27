@@ -34,7 +34,7 @@ def call(capsys, *args, code=0):
     return json.loads(out)
 
 
-@pytest.mark.parametrize("template", ["kernel", "server", "demo", "model"])
+@pytest.mark.parametrize("template", ["kernel", "server", "demo", "model", "performance", "comparison"])
 def test_init_and_dry_run_are_portable_and_never_launch(template, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(execute, "invoke", lambda *a: pytest.fail("dry run launched a command"))

@@ -9,6 +9,13 @@ Use `gpu-lab feedback` to answer three questions after an edit.
 Choose the smallest representative case first. Check the full workload before accepting a change.
 Each invocation writes its own directory. A result never replaces a baseline or changes a running deployment.
 
+For changes that affect multiple paths, follow the worker check with a
+[performance suite](PERFORMANCE.md). Use `gpu-lab perf screen` for one
+diagnostic pair per selected workload and `gpu-lab perf check` for the full
+decision. The suite can require gains across an entire group, protect other
+metrics and keep a persistent HTML history. In that interface a positive
+`gain_pct` always means better. Here a negative `change_pct` means lower time.
+
 ## Pick a device
 
 The [hardware guide](HARDWARE.md) covers AMD, NVIDIA and Intel selection and

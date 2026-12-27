@@ -41,10 +41,22 @@ Only the Magpie and ExLlamaV3 integrations need the optional submodules.
 To prepare them from a clean checkout, run `git submodule update --init` and
 then `scripts/apply_patches.sh`.
 
+For performance work, read the [agent handbook](AGENTS.md) and the
+[decision rules](docs/PERFORMANCE.md#read-the-decision). The optional proof
+tests exercise an installed Lean 4.34.1 compiler. Run the following commands
+to check both true and deliberately false claims with the same compiler as CI.
+
+```sh
+gpu-lab doctor --require lean
+GPU_LAB_REQUIRE_LEAN=1 python -m pytest -q tests/test_perf_lean.py
+```
+
 ## Where to make a change
 
 - `gpu_lab/cli.py` routes the installed `gpu-lab` command, `python -m gpu_lab` and
   the launchers in `bin/`. Load optional dependencies only when a command needs them.
+- `gpu_lab/perf/` owns suite validation, live and paired collection, the decision
+  policy, cost models, HTML history and the optional proof template.
 - `gpu_lab/engines/` contains the [inference protocols](docs/ADDING_AN_ENGINE.md).
   Test new transports for incomplete replies, timeouts and accidental disclosure of inputs.
 - `gpu_lab/hardware/` contains driver bindings, monitoring and compiler checks.

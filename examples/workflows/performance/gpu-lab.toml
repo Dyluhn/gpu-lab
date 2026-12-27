@@ -1,0 +1,8 @@
+schema = 1
+name = "Performance check"
+synthetic = true
+
+[steps.compare]
+tool = "perf"
+suite = "performance.toml"
+candidate = "candidate.json"

@@ -1,0 +1,12 @@
+{
+  "_doc": "All ceilings are invented for this example.",
+  "calibration": {
+    "stream_gbps": {"value": 500, "measured_at": "synthetic", "method": "tutorial", "commit": "example"},
+    "matrix_tflops": {
+      "fp16": {"value": 100, "measured_at": "synthetic", "method": "tutorial", "commit": "example"},
+      "fp8": {"value": 170, "measured_at": "synthetic", "method": "tutorial", "commit": "example"}
+    },
+    "dispatch_us": {"value": 3, "measured_at": "synthetic", "method": "tutorial", "commit": "example"},
+    "graph_dispatch_us": {"value": 2, "measured_at": "synthetic", "method": "tutorial", "commit": "example"}
+  }
+}

@@ -1,0 +1,8 @@
+schema = 1
+name = "Compare two local classifiers"
+synthetic = true
+
+[steps.compare]
+tool = "perf"
+suite = "performance.toml"
+candidate = "candidate.toml"

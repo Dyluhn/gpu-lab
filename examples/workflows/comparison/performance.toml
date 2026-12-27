@@ -1,0 +1,38 @@
+# Real client measurements on synthetic data. Substitute any pair of engine profiles.
+schema = 1
+name = "Nearest center classification"
+source = "engine"
+synthetic = true
+identity = { device = "CPU", engine = "Python", model = "nearest-center-v1" }
+baseline = "linear-scan"
+pairs = 4
+goal = "classification"
+min_gain_pct = 5
+max_regression_pct = 2
+max_drift_pct = 10
+
+[goals]
+classification = ["point", "batch"]
+
+[directions]
+p50_ms = "lower"
+p95_ms = "lower"
+requests_per_s = "higher"
+
+[workloads.point]
+metric = "p50_ms"
+guards = ["p95_ms", "requests_per_s"]
+profile = "reference.toml"
+cases = "point.jsonl"
+concurrency = 1
+warmup = 2
+repeat = 10
+
+[workloads.batch]
+metric = "requests_per_s"
+guards = ["p95_ms"]
+profile = "reference.toml"
+cases = "batch.jsonl"
+concurrency = 1
+warmup = 1
+repeat = 8

@@ -27,6 +27,9 @@ TEMPLATE_FILES = {
         "fixtures/reference.jsonl",
         "fixtures/candidate.jsonl",
     ),
+    "comparison": ("performance.toml", "reference.toml", "candidate.toml", "reference.py", "candidate.py",
+                   "point.jsonl", "batch.jsonl"),
+    "performance": ("performance.toml", "candidate.json", "machine.json", "config.json"),
     "model": (),
     "server": ("smoke.yaml",),
     "kernel": (),
@@ -35,6 +38,8 @@ TEMPLATE_FILES = {
     **{name: ("engine.toml", "cases.jsonl") for name in ("openai", "ollama", "http")},
 }
 DIRECTIONS = {
+    "comparison": "Time two CPU classifiers, then replace reference.toml, candidate.toml and the cases.",
+    "performance": "Edit performance.toml to define your goals. Try gpu-lab perf plan for calibrated alternatives.",
     "model": "Set the GPU address from 'gpu-lab devices' and supply your model's config.json.",
     "server": "Set the URL and model ID for a server you control.",
     "kernel": "Review the worker and select an idle GPU. Use python3 with ROCm, CUDA or XPU PyTorch.",
@@ -60,7 +65,7 @@ def parser(command):
             "--template",
             choices=tuple(TEMPLATE_FILES),
             default="demo",
-            help="demo, a local engine, OpenAI chat, Ollama, custom HTTP, a contract, GPU calibration or a worker",
+            help="demo, performance checks, a local engine, OpenAI chat, Ollama, custom HTTP, a contract, GPU calibration or a worker",
         )
     if command == "run":
         p.add_argument(

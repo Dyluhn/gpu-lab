@@ -30,6 +30,7 @@ SCHEMA = 1
 MODEL = {"config", "machine", "compute_dtype", "tp", "bits", "card"}
 DEVICE = {"backend", "device", "expect_pci", "idle_mib", "timeout", "lock"}
 REQUIRED = {
+    "perf": {"suite", "candidate"},
     "engine": {"profile", "cases"},
     "compile": {"backend"},
     "verify": {"device"},
@@ -44,6 +45,7 @@ REQUIRED = {
     "tune": {"space"},
 }
 OPTIONS = {
+    "perf": {"goal", "build", "lean", "store"},
     "engine": DEVICE | {"warmup", "repeat", "concurrency", "max_tokens"},
     "compile": {"targets", "blocks", "source", "kernel"},
     "verify": DEVICE | {"probe_only", "performance", "seconds"},
@@ -70,7 +72,7 @@ POSITIVE_INTS = {"tp", "batch", "context", "chunk", "steps", "pairs", "max_lds",
                  "repeat", "concurrency", "max_tokens"}
 NONNEGATIVE_INTS = {"dispatches", "spec_depth", "idle_mib", "dynamic_lds", "warmup"}
 POSITIVE_NUMBERS = {"step_ms", "timeout", "seconds", "margin_pct", "project_link_gbps"}
-FILES = {"config", "machine", "path", "copies", "reference", "candidate", "baseline", "runner", "space",
+FILES = {"suite", "config", "machine", "path", "copies", "reference", "candidate", "baseline", "runner", "space",
          "profile", "cases", "source"}
 
 
@@ -120,7 +122,7 @@ def validate_types(options):
         elif key in POSITIVE_NUMBERS:
             if not number(value) or value <= 0:
                 raise ValueError(f"{key} must be a finite positive number")
-        elif key in {"graph", "probe_only", "performance"}:
+        elif key in {"graph", "probe_only", "performance", "lean"}:
             if type(value) is not bool:
                 raise ValueError(f"{key} must be true or false")
         elif key == "blocks":
@@ -204,6 +206,23 @@ def resolve_inputs(tool, options, root, out, calibrations):
         options[key] = str(path)
     if "lock" in options:
         options["lock"] = [str(root / lock) for lock in options["lock"]]
+    if tool == "perf":
+        from gpu_lab.perf import store
+        from gpu_lab.perf.paired import prepare_source
+        from gpu_lab.perf.suite import load as load_suite
+
+        suite = load_suite(Path(options["suite"]))
+        goal = suite.target(options.get("goal"))
+        source = prepare_source(suite, Path(options["candidate"]), list(suite.workloads), False,
+                                options.get("build"), goal=goal)
+        if source.label == suite.cfg["baseline"]:
+            raise ValueError("candidate and baseline must have different build IDs")
+        history = suite.root / "runs/performance"
+        if "store" in options:
+            history = (root / options["store"]).absolute()
+            options["store"] = str(history)
+        store.state_of(suite, history)
+        return suite.cfg["synthetic"]
     if tool == "sol":
         shape = load_shape(options["config"])
         workload = workload_from_options(options)
@@ -278,7 +297,9 @@ def resolve_inputs(tool, options, root, out, calibrations):
 
 def arguments(tool, options, destination):
     """Use the same commands as an interactive run. The workflow owns all destinations."""
-    if tool in {"calibrate", "compile", "verify"}:
+    if tool == "perf":
+        argv = ["perf", "check", options.pop("suite"), "--json"]
+    elif tool in {"calibrate", "compile", "verify"}:
         argv = [tool, "--out", str(destination / "results")]
         if tool == "compile":
             argv.append("--json")
@@ -320,7 +341,7 @@ def arguments(tool, options, destination):
             argv += [flag, *map(str, value)]
         elif key == "only":
             argv += [flag, *value]
-        elif key in {"graph", "probe_only", "performance"}:
+        elif key in {"graph", "probe_only", "performance", "lean"}:
             if value:
                 argv.append(flag)
         else:
@@ -362,6 +383,10 @@ def load(path: Path, out: Path) -> Plan:
             validate_types(options)
             check_limits(tool, limits, options)
             generated = resolve_inputs(tool, options, path.parent, out, calibrations)
+            if tool == "perf":
+                if name != next(reversed(records)):
+                    raise ValueError("place the performance decision after every prerequisite check")
+                synthetic = synthetic or generated
             argv = arguments(tool, options, out / "steps" / name)
             if tool == "contract" and not generated:
                 runner.inputs(runner.build_parser().parse_args(argv[1:]))

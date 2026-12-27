@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import shutil
+import subprocess
 
 from gpu_lab import __version__
 from gpu_lab.calibrate.run import find_hipcc
@@ -21,7 +22,7 @@ MODULES = {
     "hta": ("hta", "PyTorch traces", "use the trace dependency group"),
 }
 PROGRAMS = {"rocprofv3": "trace capture", "guidellm": "HTTP load generation"}
-CAPABILITIES = ("hipcc", "kfd", "nvidia", "intel", "lds", *MODULES, *PROGRAMS)
+CAPABILITIES = ("lean", "hipcc", "kfd", "nvidia", "intel", "lds", *MODULES, *PROGRAMS)
 
 
 def diagnose() -> dict:
@@ -33,6 +34,9 @@ def diagnose() -> dict:
     yaml = importlib.util.find_spec("yaml")
     add("pyyaml", yaml, "installed" if yaml else "install PyYAML in the same Python environment")
     required = (
+        "AGENTS.md",
+        "docs/PERFORMANCE.md",
+        "examples/workflows/performance/performance.toml",
         "contract/contracts/fast.yaml",
         "contract/metrics_maps/vllm.json",
         "trace/categories/generic_hip.json",
@@ -42,8 +46,9 @@ def diagnose() -> dict:
         "bin/gpu-guard",
     )
     missing = [file for file in required if not (ROOT / file).is_file()]
-    if not (PACKAGE / "workflow/report.css").is_file():
-        missing.append("workflow/report.css")
+    for asset in ("workflow/report.css", "perf/report.css", "perf/Performance.lean"):
+        if not (PACKAGE / asset).is_file():
+            missing.append(asset)
     add("resources", not missing, f"missing {', '.join(missing)}" if missing else "presets and helpers installed")
     if yaml:
         from gpu_lab.safety.lds_check import find_readobj_tool
@@ -89,6 +94,14 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     result = diagnose()
+    if "lean" in args.require:
+        from gpu_lab.perf import proof
+
+        try:
+            proof.check_version()
+            result["checks"]["lean"] = {"available": True, "detail": f"Lean {proof.VERSION}"}
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            result["checks"]["lean"] = {"available": False, "detail": str(exc)}
     required = {"pyyaml", "resources", *args.require}
     result["missing"] = sorted(key for key in required if not result["checks"].get(key, {}).get("available"))
     if args.json:

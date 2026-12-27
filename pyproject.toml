@@ -32,6 +32,10 @@ path = "gpu_lab/__init__.py"
 [tool.hatch.build]
 dev-mode-dirs = ["."]
 include = [
+    "/AGENTS.md", "/docs/PERFORMANCE.md",
+    "/gpu_lab/perf/Performance.lean", "/gpu_lab/perf/report.css",
+    "/examples/workflows/comparison/*.toml", "/examples/workflows/comparison/*.jsonl",
+    "/examples/workflows/performance/performance.toml", "/examples/workflows/performance/*.json",
     "/gpu_lab/**/*.py", "/gpu_lab/workflow/report.css", "/modelshape/__init__.py",
     "/bin/*", "/calibrate/*.hip", "/calibrate/bench.hpp",
     "/contract/contracts/*.yaml", "/contract/metrics_maps/*.json",
@@ -46,7 +50,11 @@ include = [
     "/tuning/fixtures/vector_add.*",
 ]
 
+[tool.hatch.build.targets.wheel.force-include]
+"AGENTS.md" = "gpu_lab/AGENTS.md"
+
 [tool.hatch.build.targets.wheel.sources]
+"docs" = "gpu_lab/docs"
 "bin" = "gpu_lab/bin"
 "calibrate" = "gpu_lab/calibrate"
 "contract" = "gpu_lab/contract"

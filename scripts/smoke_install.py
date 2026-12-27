@@ -75,6 +75,20 @@ def smoke(work: Path):
     assert failed["steps"][-1]["verdict"] == "not_run"
     run("report", "failed", "--markdown", code=1)
 
+    assert "gpu-lab perf screen" in run("guide", "loop")
+    assert "performance.toml" in run("guide", "performance")
+    run("init", "local-comparison", "--template", "comparison")
+    assert "gpu-lab perf check" in run("run", "local-comparison", "--dry-run")
+    run("init", "perf-example", "--template", "performance")
+    assert (PACKAGE / "perf/Performance.lean").is_file()
+    trial = ["perf-example", "--candidate", "perf-example/candidate.json"]
+    screen = json.loads(run("perf", "screen", *trial, "--only", "single", "--brief"))
+    assert screen["verdict"] == "screened" and not screen["promoted"]
+    assert json.loads(run("run", "perf-example", "--json"))["verdict"] == "pass"
+    status = json.loads(run("perf", "status", "perf-example", "--json"))
+    assert status["verdict"] == "improved" and "Accepted improvements" in Path(status["report"]).read_text()
+    run("perf", "check", *trial, "--json", code=1)
+
     run("init", "kernel", "--template", "kernel")
     assert os.access(work / "kernel/torch_worker.py", os.X_OK)
     for backend in ("amd", "nvidia", "intel"):

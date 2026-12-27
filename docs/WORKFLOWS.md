@@ -92,6 +92,40 @@ HTTP servers manage their own devices. The profile resolves scripts and
 commands relative to its own folder. Set header values through environment
 variables. Engine results contain anonymous case numbers and timings.
 
+### Performance
+
+Start with `gpu-lab init lab --template comparison` for two working Python
+adapters or `--template performance` for saved pairs and a calibrated cost
+model. Both examples work offline. Read the [performance guide](PERFORMANCE.md)
+to define your workloads, thresholds, candidate and reference.
+
+```toml
+[steps.compare]
+tool = "perf"
+suite = "performance.toml"
+candidate = "candidate.json"
+# goal = "interactive"
+# lean = true
+# store = "runs/performance"
+```
+
+- Put this step last. Set prerequisites such as output quality, trace checks or
+  service contracts before it. A failed prerequisite prevents publication.
+- For a live suite, supply a candidate engine profile or a profile map as
+  `candidate`. The optional `build` label identifies that revision. For paired
+  data the build label comes from the JSON. All required gains and protection
+  limits are defined by the suite. `goal` selects a predeclared group.
+- `lean = true` requires a checked arithmetic certificate before acceptance.
+  A suite that already requires Lean keeps that requirement.
+- Each workflow saves the decision and a frozen HTML snapshot with links to
+  measurements. A successful check also updates the history page in
+  `runs/performance` beside the suite. An explicit `store` uses the project
+  directory as its base. In CI, restore the same trusted store across runs.
+  Keep distinct histories for different machines and reference builds.
+- For quick checks between edits use `gpu-lab perf screen` directly. A screen
+  cannot update history. A full comparison must improve on prior results
+  even if an earlier workflow already accepted the same candidate.
+
 ### Compile
 
 ```toml
@@ -378,7 +412,7 @@ belong after checkout and Python setup on a Linux runner.
 
 ```yaml
 - name: Install GPU Lab
-  run: python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
+  run: python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.6.0/gpu_lab-0.6.0-py3-none-any.whl
 - name: Check the saved workload
   run: gpu-lab run ci/gpu-lab.toml --out runs/ci
 - name: Summarize the checks

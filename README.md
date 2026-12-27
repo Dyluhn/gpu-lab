@@ -1,12 +1,13 @@
 # GPU Lab
 
 [![CI](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml)
-[Releases](https://github.com/Dyluhn/gpu-lab/releases) · [Workflow guide](docs/WORKFLOWS.md) · [Command reference](TOOLS.md) · [Contributing](CONTRIBUTING.md)
+[Releases](https://github.com/Dyluhn/gpu-lab/releases) · [Agent handbook](AGENTS.md) · [Performance](docs/PERFORMANCE.md) · [Workflows](docs/WORKFLOWS.md) · [Command reference](TOOLS.md) · [Contributing](CONTRIBUTING.md)
 
 GPU Lab tests inference engines against the same inputs, expected outputs and
 latency limits. Connect an HTTP server, Python model, local command or persistent
 adapter. You can also estimate latency from hardware measurements, analyze
-traces and compare kernel changes.
+traces and compare kernel changes. Define the workloads that must improve
+together and protect the rest against regressions.
 
 Run a command on its own, or keep the steps and acceptance limits in a
 `gpu-lab.toml` file alongside your project. One run gives you a browser report,
@@ -21,11 +22,11 @@ compiler checks and simulated driver tests pass, with physical validation pendin
 ## Try it without a GPU
 
 Use Linux and Python 3.11 or newer. The core package needs only PyYAML.
-With [uv](https://docs.astral.sh/uv/), install the [release wheel](https://github.com/Dyluhn/gpu-lab/releases/tag/v0.5.0)
+With [uv](https://docs.astral.sh/uv/), install the [release wheel](https://github.com/Dyluhn/gpu-lab/releases/tag/v0.6.0)
 and run the offline demo.
 
 ```sh
-uv tool install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
+uv tool install https://github.com/Dyluhn/gpu-lab/releases/download/v0.6.0/gpu_lab-0.6.0-py3-none-any.whl
 gpu-lab doctor
 gpu-lab demo --out runs/demo
 ```
@@ -36,7 +37,7 @@ gpu-lab demo --out runs/demo
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.5.0/gpu_lab-0.5.0-py3-none-any.whl
+python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.6.0/gpu_lab-0.6.0-py3-none-any.whl
 gpu-lab --version
 ```
 
@@ -58,6 +59,42 @@ hardware ceilings, a trace and two sets of saved token probabilities. It downloa
 no model, starts no server and performs no GPU work.
 
 ![Synthetic example report showing a memory-bound decode step, a compute-bound prefill step, trace utilization and KL divergence](docs/assets/demo-report.png)
+
+## Check an optimization
+
+Start with an offline example. The numbers in this walkthrough are synthetic.
+
+```sh
+gpu-lab init lab --template performance
+cd lab
+gpu-lab perf plan
+gpu-lab perf screen --candidate candidate.json --only single --brief
+gpu-lab perf check --candidate candidate.json --events
+gpu-lab perf status --brief
+```
+
+A screen gives quick feedback on selected workloads. A full check tests every
+workload against its independent answer, compares alternating pairs, and checks
+each metric against the reference and prior improvements. A win in one case
+cannot offset a loss outside another case's budget.
+
+Open **`runs/performance/report.html`**. Each accepted improvement updates this
+page and adds a link to the original evidence. Repeating the same check falls
+short of the new target and leaves the page intact.
+[Download the offline example with two improvements](https://github.com/Dyluhn/gpu-lab/releases/download/v0.6.0/gpu-lab-performance-example.zip).
+
+![Synthetic performance report with two targets, six protected metrics and a history of accepted improvements](docs/assets/performance-report.png)
+
+For live CPU measurements, start with `gpu-lab init local --template comparison`
+and `gpu-lab run local`. Replace the two classifiers with your engine profiles.
+You can also keep models loaded with [`gpu_lab.perf.measure`](docs/PERFORMANCE.md#keep-applications-loaded)
+or supply paired JSON from any language.
+
+The [performance guide](docs/PERFORMANCE.md) covers choosing workloads, pricing
+alternative calculations on a calibrated GPU and checking the arithmetic with
+optional Lean 4. The [agent handbook](AGENTS.md) explains how to diagnose a
+failed check and choose the next experiment. Read it offline with
+`gpu-lab guide --list` and `gpu-lab guide loop`.
 
 ## Connect your inference engine
 
@@ -105,6 +142,8 @@ Choose a starting point with `gpu-lab init DIRECTORY --template NAME`.
 | Template | What it does | What you supply |
 |---|---|---|
 | [`demo`](examples/workflows/demo/gpu-lab.toml) | Models decode and prefill, analyzes a trace and compares outputs | Nothing. Replace the fixtures and remove `synthetic = true` when using real data. |
+| [`performance`](examples/workflows/performance/performance.toml) | Screens edits, prices alternative calculations and records accepted gains | Offline fixtures or fresh measurements from your harness |
+| [`comparison`](examples/workflows/comparison/performance.toml) | Times two local classifiers on single and batched inputs | The bundled CPU models or your engine profiles and cases |
 | [`python`](examples/workflows/python/gpu-lab.toml) | Loads a Python function once and checks numerical predictions | Your SDK and callback, or use the bundled example |
 | [`engine`](examples/workflows/engine/gpu-lab.toml) | Exchanges JSON Lines with a persistent program in any language | Your adapter, or use the offline classifier |
 | [`openai`](examples/workflows/openai/engine.toml) · [`ollama`](examples/workflows/ollama/engine.toml) | Sends streaming prompts to a running service | URL and served model name |
@@ -139,6 +178,8 @@ Use `gpu-lab --help` to browse commands and `gpu-lab help COMMAND` for options.
 | Goal | Command | Guide |
 |---|---|---|
 | Check the installation or find a card | `doctor`, `devices` | [Device selection](docs/HARDWARE.md) |
+| Read the offline agent instructions or look up a topic | `guide`, `guide --list` | [Agent handbook](AGENTS.md) |
+| Check gains, protect other workloads and find performance gaps | `perf plan`, `perf screen`, `perf check`, `perf status`, `perf prove` | [Performance guide](docs/PERFORMANCE.md) |
 | Test an engine against reusable cases | `engine` | [Engine adapters](docs/ADDING_AN_ENGINE.md) |
 | Compile and inspect kernels on a CPU host | `compile` | [Offline checks](docs/HARDWARE.md#compile-without-a-gpu) |
 | Validate one physical GPU | `verify` | [Validation report](docs/HARDWARE.md#share-a-validation-result) |

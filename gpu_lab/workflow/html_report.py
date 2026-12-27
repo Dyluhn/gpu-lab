@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 
 LABELS = {
+    "perf": "Performance comparison",
     "engine": "Inference engine",
     "compile": "Offline compilation",
     "verify": "GPU validation",
@@ -87,6 +88,9 @@ def chart(tool, m):
             f"<strong>P99 {m['kld_p99']:.4g}</strong></div>"
         )
         return head + bar("Top-1", m["top1_agreement"] * 100, 100, "%") + facts
+    if tool == "perf":
+        return (highlight(f"{m['achieved']} / {m['targets']}", "", "targets hit")
+                + f'<div class="facts">{m["checked"]} / {m["workloads"]} workloads checked</div>')
     if tool == "engine":
         head = highlight(f"{m['p95_ms']:.4g}", "ms", "P95 request latency")
         facts = (
@@ -136,7 +140,7 @@ def step_card(index, row):
     panel = chart(tool, m)
     if (
         not panel
-        or tool in {"contract", "lds"}
+        or tool in {"contract", "lds", "perf"}
         or "floor_over_measured" in m
         or status == "incomplete"
         or (status != "pass" and not row.get("checks"))
@@ -167,31 +171,20 @@ def step_card(index, row):
         extra += "<p>Each bar shows time relative to the largest resource time for this step. That time sets the modeled floor.</p>"
     if "result" in row:
         extra += f'<a href="{escape(row["result"])}">Result JSON</a>'
+        if tool == "perf":
+            extra += f'<a href="steps/{name}/report.html">Performance report</a>'
         if tool == "verify":
             extra += f'<a href="steps/{name}/results/validation.json">Validation JSON</a>'
     extra += f'<a href="steps/{name}/stderr.log">Diagnostic log</a>'
-    opened = " open" if status != "pass" else ""
+    opened = " open" if status != "pass" or tool == "perf" else ""
     return (
         f'<article>{header}<div class="panel">{panel}</div><details{opened}><summary>{label}</summary>'
         f"{limits(checks)}{extra}</details></article>"
     )
 
 
-def html_report(data):
-    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8")
-    title, version = escape(data["name"]), escape(data["version"])
-    steps = data["steps"]
-    checks = [c for row in steps for c in row.get("checks", [])]
-    total = len(steps)
-    passed = sum(row["verdict"] == "pass" for row in steps)
-    applied = sum(c["passed"] for c in checks)
-    count = f"{applied} / {len(checks)}" if checks else "None"
-    started = escape(data["started"]).replace("T", " ").replace("+00:00", " UTC")
-    note = ""
-    if data["synthetic"]:
-        note = '<p class="note"><b>Synthetic example</b> These numbers do not describe this machine.</p>'
-    cards = "\n".join(step_card(i, row) for i, row in enumerate(steps, 1))
-    digest = escape(data["workflow_sha256"])
+def header(title, version, caption="Run report", extra_css=""):
+    css = Path(__file__).with_name("report.css").read_text(encoding="utf-8") + extra_css
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -206,10 +199,27 @@ def html_report(data):
   <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
     <rect width="36" height="36" rx="9" fill="#102c38"/>
     <path stroke="#70e2c0" stroke-width="4" d="M10 26V18 M18 26V9 M26 26V13"/>
-  </svg>GPU Lab</div><span>Run report</span><span class="version">v{version}</span>
+  </svg>GPU Lab</div><span>{caption}</span><span class="version">v{version}</span>
 </div></header>
 <main class="wrap">
-  <div class="heading"><h1>{title}</h1>{badge(data["verdict"])}</div>
+"""
+
+
+def html_report(data):
+    title, version = escape(data["name"]), escape(data["version"])
+    steps = data["steps"]
+    checks = [c for row in steps for c in row.get("checks", [])]
+    total = len(steps)
+    passed = sum(row["verdict"] == "pass" for row in steps)
+    applied = sum(c["passed"] for c in checks)
+    count = f"{applied} / {len(checks)}" if checks else "None"
+    started = escape(data["started"]).replace("T", " ").replace("+00:00", " UTC")
+    note = ""
+    if data["synthetic"]:
+        note = '<p class="note"><b>Synthetic example</b> These numbers do not describe this machine.</p>'
+    cards = "\n".join(step_card(i, row) for i, row in enumerate(steps, 1))
+    digest = escape(data["workflow_sha256"])
+    return header(title, version) + f"""  <div class="heading"><h1>{title}</h1>{badge(data["verdict"])}</div>
   {note}
   <div class="stats">
     <div><span>Steps passed</span><b>{passed} / {total}</b></div>

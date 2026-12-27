@@ -1,0 +1,79 @@
+.performance { overflow-wrap: anywhere; }
+.performance > h2 { margin: 1.8rem 0 .4rem; }
+.performance .note { margin: .4rem 0; }
+.performance h3 { margin: 0; font-size: 1.32rem; }
+.performance .focus { display: flex; gap: 1rem; align-items: start; justify-content: space-between; background: #102c38;
+  color: white; border-radius: .9rem; padding: 1.3rem 1.5rem; margin: 1.4rem 0 1rem; }
+.focus .eyebrow { color: #70e2c0; }
+.focus h2 { font-size: clamp(1.18rem, 3vw, 1.6rem); }
+.focus p { color: #d8e6eb; font-size: .9rem; margin-top: .45rem; }
+.performance time { font-size: .8rem; color: var(--muted); }
+.focus time { color: #b8d6de; white-space: nowrap; }
+.performance .notice { color: #784b0e; background: #fff0d7; padding: .75rem 1rem; border-radius: .6rem; margin: .5rem 0; }
+.performance .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.performance .message { line-height: 1.6; }
+.performance section, .performance .matrix, .performance .timeline { margin-top: .95rem; }
+.ink { background: var(--ink); }
+.performance .matrix { gap: 0; padding-block: .32rem 1rem; }
+.matrix details { padding: .96rem 0 0; }
+.matrix details:first-child { border: 0; }
+.matrix summary { line-height: 1.5; }
+.matrix .metric { padding: 0; }
+.metric summary { display: grid; gap: .78rem; grid-template-columns: 1.4fr 1.1fr 1fr 8.6rem .8rem; align-items: center; padding: .86rem 0; color: var(--ink); }
+.metric summary::-webkit-details-marker { display: none; }
+.metric summary:after { content: "+"; font-size: 1.3rem; color: var(--muted); text-align: right; }
+.metric[open] summary:after { content: "−"; }
+.metric summary span { display: block; }
+.metric summary .badge { justify-self: end; }
+.metric b { font-size: 1rem; }
+.metric small { display: block; color: var(--muted); font-size: .78rem; font-weight: normal; }
+.metric .numbers { font-weight: 400; }
+.pairs { display: flex; flex-wrap: wrap; gap: .48rem; }
+.pairs span { color: var(--muted); border-radius: .35rem; padding: .36rem .7rem; background: #f3f6fa; font-size: .82rem; }
+.pairs b { margin-left: .38rem; font-size: .86rem; color: var(--ink); }
+.metric p { margin: .7rem 0 1rem; }
+.good .delta b { color: #08755f; }
+.bad .delta b, p.bad { color: #a13023; }
+.warn .delta b { color: #895715; }
+.alternatives { border-top: 1px solid var(--line); padding-top: .75rem; font-size: .88rem; }
+.timeline ol { margin: 0; padding: 0; }
+.timeline li:first-child { padding-top: 0; }
+.timeline li:last-child { padding-bottom: 0; border: 0; }
+.timeline strong { color: var(--teal); }
+.evidence { gap: .15rem; }
+.evidence a { display: inline-block; font-size: .92rem; margin: .25rem 1.1rem .4rem 0; }
+@media (max-width: 940px) {
+  .performance .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 740px) {
+  .performance .focus { display: grid; gap: .6rem; padding: 1.1rem; }
+  .metric summary { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) .85rem; gap: .4rem .5rem; }
+  .metric summary .badge { grid-area: 1 / 2; }
+  .metric summary .delta { grid-area: 2 / 2; text-align: right; }
+  .metric summary .numbers { grid-area: 2 / 1; }
+  .metric summary:after { grid-area: 1 / 3; }
+  .metric summary .badge { font-size: .73rem; padding-inline: .5rem; }
+  .metric b { font-size: .9rem; }
+  .metric small { font-size: .74rem; }
+  .timeline time { width: 100%; }
+}
+@media (max-width: 380px) {
+  .performance .matrix { padding-inline: .75rem; }
+  .metric summary { grid-template-columns: minmax(0,1fr) 7.1rem .68rem; }
+  .metric summary .badge { padding-inline: .35rem; }
+}
+@media print { .matrix { break-inside: auto; } .metric { break-inside: avoid; } }
+
+.dateline { display: grid; text-align: right; gap: .65rem; }
+.score b { color: #70e2c0; display: block; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.035em; }
+.score.warn b { color: #ffce87; }
+.score span { font-size: .8rem; }
+.performance .notice { font-size: .89rem; }
+@media (max-width: 740px) {
+  .dateline { text-align: left; }
+  .score b { font-size: 1.6rem; }
+}
+@media (max-width: 440px) {
+  .brand { white-space: nowrap; }
+  header .brand + span { padding-left: .6rem; font-size: .78rem; }
+}

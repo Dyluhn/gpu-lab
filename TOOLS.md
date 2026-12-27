@@ -16,6 +16,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for installation by group and tests.
 |---|---|---|---|
 | `bin/gpu-lab` | unified command, also installed as `gpu-lab` | Linux, Python 3.11+ and PyYAML | CLI compatibility checks and installed-wheel smoke tests |
 | `gpu-lab doctor`, `gpu-lab devices` | prerequisites, PCI addresses and displays | Linux PCI, KFD and DRM inventory, optional live telemetry | CPU-tested, plus read-only AMD topology checks |
+| [`gpu-lab guide`](AGENTS.md) | where should an agent start and how should it interpret a failure? | a topic name or `--list` | offline Markdown and JSON, included in the wheel |
+| [`gpu-lab perf`](docs/PERFORMANCE.md) | which calculations could help and did the edit improve every required workload? | a suite, two engine profiles or paired measurements, optional Lean 4 | CPU, HTTP and installed package tests, plus positive and negative Lean controls |
 | [`gpu-lab engine`](docs/ADDING_AN_ENGINE.md) | do the answers, latency and throughput meet the selected checks? | a JSON API, Python callable, command or stdio adapter | CPU and loopback tests, including streaming, assertions, SDK startup and timeouts |
 | [`gpu-lab compile`](docs/HARDWARE.md#compile-without-a-gpu) | did each target and block size produce the expected kernel? | LLVM, NVIDIA NVRTC and cuobjdump, or Intel ocloc and IGC | 2026-12-27 CPU builds, 24 AMD, 39 NVIDIA, 21 Intel objects. Intel validator notices retained. |
 | [`gpu-lab verify`](docs/HARDWARE.md#share-a-validation-result) | identity, known-answer execution, optional calibration and a local validation report | one idle eligible GPU and driver, GPU PyTorch for numerical checks | CPU-tested reference answers and simulated NVIDIA and Intel driver paths. Physical validation of the new command pending. |
@@ -35,9 +37,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for installation by group and tests.
 | `bin/kld-compare` | KL, perplexity and top-K agreement between two models | `--backend exllamav3` (default): EXL3 format via exllamav3's `model_diff`; `--backend openai`: any two OpenAI-compatible servers that return prompt logprobs (top-K approximation, labelled so); `--backend saved`: two saved logprob/logit files (`kld/README.md`) | exllamav3 path GPU-verified 2026-11-17 (see exllamav3 row); openai and saved backends CPU-tested against an in-process fake server |
 | `bin/tune-search` | which kernel parameters to try, within the LDS limit | a search-space JSON naming a kernel source (`tuning/README.md`) | GPU-verified 2026-12-07: the `vector_add` space compiled for gfx1201 and gfx1103 (3 variants each, LDS PASS) and each gfx1201 variant ran correctly on 0000:13:00.0 via `tuning/fixtures/run_vector_add.hip` |
 | `bin/gpu-lab-contract` | does a serving engine hold at every operating point (decode at each C with graph replay, spec verify, context depths, prefill lengths, prefix cache, batch invariance at every C, preemption, determinism, request features, cancel, a half-hour soak), judged by rule against SOL floors (`contract/README.md`) | any OpenAI-compatible server already running (it starts none); vLLM metric names unless `--metrics-map`; SOL floors from `--config` + `--machine` | GPU-verified 2026-11-18 on radiance 2.1.0 (27B, TP2): fast and full tiers ran end to end; decode efficiencies match the 2026-11-17 SOL check (0.95 at C=1) |
-
-The display-card guard hook (`claude/gpu-gate-hook.sh`) reads `display_card` from the machine config. It is
-staged, not installed.
 
 ## Measured on the reference machine (2× Radeon AI PRO R9700, 2026-11-17)
 
