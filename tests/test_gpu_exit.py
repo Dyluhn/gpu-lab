@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from safety import gpu_exit, rdna4_exit
+from gpu_lab.safety import gpu_exit, rdna4_exit
 
 ROOT = Path(__file__).resolve().parents[1]
 

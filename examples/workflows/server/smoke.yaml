@@ -1,0 +1,9 @@
+# Only API behavior and deterministic output. A separate, wider tier is
+# necessary to assess performance, concurrency, memory pressure and soak.
+contract: 1
+name: api-smoke
+tier: fast
+not_in_tier: [invariance, preemption, cache, decode, spec, context, prefill, cancel, soak]
+engine:
+  features: [completions, chat, max_tokens, stream]
+  determinism: {repeats: 2, tokens: 16}

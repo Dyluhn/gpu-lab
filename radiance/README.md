@@ -1,22 +1,27 @@
-# gpu-lab for radiance (v0)
+# GPU Lab for Radiance
+
+Use `gpu-lab radiance --help` for the release adapter. Existing top-level
+shortcuts still work. The adapter can start servers and stop and restore the
+user services listed in your machine configuration. Review that configuration
+before use. `gpu-lab contract run` checks an existing server over HTTP.
 
 For Radiance 2.9 kernel edits and offline model checks, see
-[`bin/gpu-lab feedback`](../docs/FEEDBACK.md#radiance-from-a-hip-edit).
+[`gpu-lab feedback`](../docs/FEEDBACK.md#radiance-from-a-hip-edit).
 That path accepts an explicit local runtime, GPU and fixture or model YAML. It needs no release registry entry.
 
 One speed pass, a quick A/B, a KL score and a comparison for any radiance release, under one GPU-hygiene wrapper.
 It knows radiance, not any plugin or model: dense, MoE, whatever the release serves. Setup: copy
-`machine.example.json` to `~/.config/gpu-lab/machine.json` and fill it in; put `bin/gpu-lab` on PATH. Tests (no GPU,
+[`machine.example.json`](machine.example.json) to `~/.config/gpu-lab/machine.json` and fill it in; put `bin/gpu-lab` on PATH. Tests (no GPU,
 no Docker), from the repo root: `python3 -m unittest discover -s radiance -p 'test_*.py'` (and
 `python3 -m pytest -q radiance/test_accept.py`).
 
 ```sh
-gpu-lab speed --release 1.7.0 --model M.rad --profile P [--home PLUGIN_HOME] --label L --mode full|mtp [--extra "--flags"]
-gpu-lab ab --release 1.7.0 --profile P --mode full --arm base=BASE.rad --arm ours=OURS.rad@PLUGIN_HOME --extra 'ours=--gpu-headroom-mib 3072'
-gpu-lab kl --release 1.7.0 --model M.rad --profile P [--home PLUGIN_HOME] --ref REF --label L [--extra "--gpu-headroom-mib 3072"]
-gpu-lab speed --release 1.7.0 --model M.rad --flags "--tp 1 --max-num-seqs 16" --label L   # flags whole, no profile
-gpu-lab speed --release 2.1.0 --model M.rad --profile tp2:ENTRY --label L --mode full --extra "--gpu-headroom-mib 3072"
-gpu-lab compare RUN_DIR RUN_DIR ...        # speed passes;  gpu-lab compare A.json B.json  # KL reports
+gpu-lab radiance speed --release 1.7.0 --model M.rad --profile P [--home PLUGIN_HOME] --label L --mode full|mtp [--extra "--flags"]
+gpu-lab radiance ab --release 1.7.0 --profile P --mode full --arm base=BASE.rad --arm ours=OURS.rad@PLUGIN_HOME --extra 'ours=--gpu-headroom-mib 3072'
+gpu-lab radiance kl --release 1.7.0 --model M.rad --profile P [--home PLUGIN_HOME] --ref REF --label L [--extra "--gpu-headroom-mib 3072"]
+gpu-lab radiance speed --release 1.7.0 --model M.rad --flags "--tp 1 --max-num-seqs 16" --label L   # flags whole, no profile
+gpu-lab radiance speed --release 2.1.0 --model M.rad --profile tp2:ENTRY --label L --mode full --extra "--gpu-headroom-mib 3072"
+gpu-lab radiance compare RUN_DIR RUN_DIR ...        # speed passes;  gpu-lab radiance compare A.json B.json  # KL reports
 ```
 
 - `full` = MTP off: ident, decode at C=1/2/3/4/8 with a distinct prompt per sequence, prefill 8K/24K, prefill beside 4
@@ -47,13 +52,13 @@ gpu-lab compare RUN_DIR RUN_DIR ...        # speed passes;  gpu-lab compare A.js
   back to the order of its cstep2 output, less the levels it found busy. Sizes in the startup report are read in the
   unit radiance printed (B to TiB: "already held 1.25 GiB" over 1 GiB, an expert share under 1 GiB in MiB).
 
-## The serving contract (`gpu-lab contract`, `gpu-lab kernels`)
+## The serving contract (`gpu-lab radiance contract`, `gpu-lab radiance kernels`)
 
 `contract/README.md` says what the contract checks and why. Here, how radiance runs it:
 
 ```sh
-gpu-lab kernels --release 2.1.0 --model M.rad --contract fast --label L --env ROCR_VISIBLE_DEVICES=1
-gpu-lab contract --release 2.1.0 --model M.rad --profile tp2:ENTRY --contract fast|full --label L \
+gpu-lab radiance kernels --release 2.1.0 --model M.rad --contract fast --label L --env ROCR_VISIBLE_DEVICES=1
+gpu-lab radiance contract --release 2.1.0 --model M.rad --profile tp2:ENTRY --contract fast|full --label L \
     --config config.json --compute-dtype iu8 --bits attention=8 dense_mlp=8 kv=8 [--spec-depth 3]
 ```
 
@@ -85,7 +90,7 @@ gpu-lab contract --release 2.1.0 --model M.rad --profile tp2:ENTRY --contract fa
   refusal that reads as not served.
 - Kernel speed is judged separately at the same contract sizes: every invocation adds `--bench`,
   `--bench-flush 256` (the contract's `kernel.bench_flush_mib`), and `--report <out>/<name>.md`.
-  `gpu-lab kernels` forwards `--machine PATH --card PCI` from the machine file's explicit `kernel_card`.
+  `gpu-lab radiance kernels` forwards `--machine PATH --card PCI` from the machine file's explicit `kernel_card`.
   Without that PCI selection it forwards neither; it cannot map a visibility index by guessing.
   Direct `kernel_contract.py run` and `judge` require both options for speed. Ceilings come from
   `calibration_cards.cards[PCI]`, with the PCI and each used measurement's date recorded in evidence.
@@ -127,7 +132,7 @@ gpu-lab contract --release 2.1.0 --model M.rad --profile tp2:ENTRY --contract fa
   is judged at the machine file's `project_link_gbps` when it states one (`--project-link-gbps` overrides): the
   measured link's time is swapped for that link's (contract/README.md).
   `--overlay DIR` mounts every file under DIR/opt/radiance read-only over the release image in each pass and in
-  its `--check` (a patched build: the same tree `gpu-lab kernels --overlay` takes); run_pass.sh records each file's
+  its `--check` (a patched build: the same tree `gpu-lab radiance kernels --overlay` takes); run_pass.sh records each file's
   sha256 in the pass's provenance.txt, and `<label>/overlay.json` lists them. A TP1 pass whose `--env` selects one card
   is priced at the machine file's `kernel_card` (`--card`): that card's own calibration, not the slowest card's,
   which the top-level calibration holds for TP steps (on the R9700 pair 673.7 against 629.3 GB/s). Results:
@@ -179,9 +184,9 @@ compose file per model. Their entries carry `"yaml_config_only": true`; for them
 
 ## Worker queue
 
-`bin/gpu-lab-queue serve --kind build|gpu WORKTREE...` runs jobs sandboxed workers request by writing
+`gpu-lab queue serve --kind build|gpu WORKTREE...` runs jobs sandboxed workers request by writing
 `<worktree>/.gpu-lab/req-<id>.json`: `build`, `suites`, `kbench`, `kbench-trace`, `speed`, `kl` (the header of
-`workqueue.py` lists each job's fields). Its config is `~/.config/gpu-lab/queue.json` (or `$GPU_LAB_QUEUE`):
+`gpu_lab/radiance/workqueue.py` lists each job's fields). Its config is `~/.config/gpu-lab/queue.json` (or `$GPU_LAB_QUEUE`):
 
 | key | what |
 |---|---|
@@ -212,8 +217,8 @@ compiles against its release's prefix, refuses a prefix whose `RAD_ABI_VERSION` 
 before anything runs ("request a build with that release"). A worktree built before the record exists passes only
 with a single `radiance_prefix` path whose ABI matches; with a mapping it needs a new build.
 
-Verified 2026-10-17 on radiance 1.7.0: `gpu-lab kl` on the stock baseline reproduced rows `bfe44e11...` (mean 0.053654);
-`gpu-lab speed --mode mtp` on it matched that morning's pass within 1-2 % (C=1 17.44 vs 17.59 ms).
+Verified 2026-10-17 on radiance 1.7.0: `gpu-lab radiance kl` on the stock baseline reproduced rows `bfe44e11...` (mean 0.053654);
+`gpu-lab radiance speed --mode mtp` on it matched that morning's pass within 1-2 % (C=1 17.44 vs 17.59 ms).
 
 `accept` is an explicit C=1 draft-acceptance pass over frozen diverse chat prompts.
 Set `accept_corpus` in the machine config to the host JSONL file, then run:
@@ -221,7 +226,7 @@ Set `accept_corpus` in the machine config to the host JSONL file, then run:
 ```sh
 python3 radiance/harness/tools/gates/speed/build_accept_corpus.py \
   --eval-prompts EVAL.json --betterbench CORPUS_V1_DIR --imatrix PROMPTS.jsonl --out CORPUS.jsonl
-gpu-lab speed --release 1.7.0 --model M.rad --profile P --label acceptance --mode accept
+gpu-lab radiance speed --release 1.7.0 --model M.rad --profile P --label acceptance --mode accept
 python3 radiance/harness/tools/gates/speed/accept_compare.py base=BASE_RUN ours=OURS_RUN --temp t0 --json comparison.json
 ```
 
@@ -242,5 +247,5 @@ Duplicate records can reduce the final category counts. BetterBench chat history
 and imatrix system turns are preserved. The comparison matches prompt IDs across
 all runs, reports pooled acceptance with a 10,000-resample prompt-bootstrap 95% CI,
 paired differences, and per-category acceptance. The mean of per-prompt ratios is
-secondary. `--temp t07` selects the temperature 0.7 records. `gpu-lab compare` also
+secondary. `--temp t07` selects the temperature 0.7 records. `gpu-lab radiance compare` also
 shows pooled acceptance and tokens/step for acceptance-only passes.

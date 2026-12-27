@@ -18,8 +18,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from kld.openai_backend import DEFAULT_PROMPTS, Server, compare_servers, load_prompts, saved_paths
-from kld.scoring import KLDError, percentile, read_jsonl, score_saved, topk_kld, write_jsonl
+from gpu_lab.kld.openai_backend import DEFAULT_PROMPTS, Server, compare_servers, load_prompts, saved_paths
+from gpu_lab.kld.scoring import KLDError, percentile, read_jsonl, score_saved, topk_kld, write_jsonl
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "bin" / "kld-compare"
@@ -327,3 +327,20 @@ def test_cli_openai_errors_exit_2_without_traceback(fakes):
     missing = subprocess.run([str(CLI), "--backend", "openai", "--reference-url", "http://127.0.0.1:1"],
                              capture_output=True, text=True, env=env, timeout=30)
     assert missing.returncode == 2 and "--candidate-url is required" in missing.stderr
+
+
+def test_npz_rejects_invalid_logits_and_token_vectors(tmp_path):
+    np = pytest.importorskip("numpy")
+    for i, (logits, tokens, message) in enumerate([
+        (np.array([[np.inf, 0.0]]), [0], "finite logits"),
+        (np.array([[0.0, np.nan]]), [0], "finite logits"),
+        (np.empty((1, 0)), [0], "nonempty"),
+        (np.empty((0, 2)), [], "nonempty"),
+        (np.array([[1.0]]), [0, 0], "one integer token"),
+        (np.array([[1.0]]), [0.0], "one integer token"),
+        (np.array([["oops"]]), [1], "real numbers"),
+    ]):
+        path = tmp_path / f"broken-{i}.npz"
+        np.savez(path, logits_0=logits, tokens_0=tokens)
+        with pytest.raises(KLDError, match=message):
+            score_saved(path, path)

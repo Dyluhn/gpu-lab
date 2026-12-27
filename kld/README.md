@@ -1,6 +1,6 @@
 # Quantization comparison (KLD)
 
-`bin/kld-compare` measures how far a candidate model's next-token distributions are from a reference's. Three
+`gpu-lab kld` measures how far a candidate model's next-token distributions are from a reference's. Three
 backends, picked with `--backend`:
 
 | Backend | Compares | Needs | Method |
@@ -22,7 +22,7 @@ does); `top1_agreement` is the share of positions where both sides' most likely 
 ## `--backend openai`
 
 ```sh
-bin/kld-compare --backend openai \
+gpu-lab kld --backend openai \
     --reference-url http://127.0.0.1:8000 --candidate-url http://127.0.0.1:8001 \
     --prompts prompts.jsonl --top-k 20 --save-logprobs runs/q4-vs-bf16
 ```
@@ -76,7 +76,7 @@ pieces, for example) collapse into one entry, on both sides alike.
 ## `--backend saved`
 
 ```sh
-bin/kld-compare --backend saved \
+gpu-lab kld --backend saved \
     --reference-logprobs runs/q4-vs-bf16.reference.jsonl --candidate-logprobs runs/q4-vs-bf16.candidate.jsonl
 ```
 
@@ -99,7 +99,7 @@ error. Without numpy an `.npz` is refused with a clear message; JSONL needs noth
 
 ## `--backend exllamav3` (EXL3 model_diff)
 
-`bin/kld-compare --candidate DIR --reference DIR --dry-run` (the default backend) compares two EXL3
+`gpu-lab kld --candidate DIR --reference DIR --dry-run` (the default backend) compares two EXL3
 models using ExLlamaV3's `eval/model_diff.py`. No reference is selected implicitly.
 Both directories must have `config.json` and an EXL3 `quantization_config` mapping
 inside it, or a separate `quantization_config.json`. Reference metadata comes

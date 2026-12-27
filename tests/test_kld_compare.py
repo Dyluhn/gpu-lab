@@ -8,8 +8,8 @@ import sys
 import pytest
 import yaml
 
-from kld.config import ENGINE_DIR_ENV, ModelCompatibilityError, validate_reference_model
-from kld.compare import build_model_diff_command, build_qbench_yaml, parse_model_diff_log
+from gpu_lab.kld.config import ENGINE_DIR_ENV, ModelCompatibilityError, validate_reference_model
+from gpu_lab.kld.compare import build_model_diff_command, build_qbench_yaml, parse_model_diff_log
 
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "bin" / "kld-compare"

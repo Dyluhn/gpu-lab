@@ -7,10 +7,10 @@ from types import SimpleNamespace
 import pytest
 from test_feedback_devices import topology
 
-from feedback import cli, session
-from feedback.session import load_object, reserve, save
-from feedback.sweep import for_device
-from tuning.search_space import load_search_space
+from gpu_lab.feedback import cli, session
+from gpu_lab.feedback.session import load_object, reserve, save
+from gpu_lab.feedback.sweep import for_device
+from gpu_lab.tuning.search_space import load_search_space
 
 
 @pytest.fixture

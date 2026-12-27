@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from trace.analyzer import analyze_rocprof_csv_dir, analyze_rocprof_json_file, analyze_torch_traces, union_ns
+from gpu_lab.trace.analyzer import analyze_rocprof_csv_dir, analyze_rocprof_json_file, analyze_torch_traces, union_ns
 
 FIXTURES_DIR = Path(__file__).resolve().parent.parent / "trace" / "fixtures"
 

@@ -1,6 +1,6 @@
 # Adding a model family to modelshape
 
-`modelshape` turns a Hugging Face `config.json` into a `ModelShape` and exact per-class parameter counts; `bin/sol-model`
+`modelshape` turns a Hugging Face `config.json` into a `ModelShape` and exact per-class parameter counts; `gpu-lab sol`
 builds its floors on it. It is fail-closed: every config key is either read by the family's parser or listed as known
 not to change the shape, and anything else is refused by name. A wrong count looks exactly like a right one, so a family
 counts as supported only when a fixture reproduces the checkpoint's parameter count **exactly**.
@@ -28,19 +28,19 @@ Write down each subtraction. It goes in the test comment.
 
 ## 2. Parse it
 
-If an existing parser in `modelshape/families.py` already describes the layout, add the model_type to `FAMILIES`
+If an existing parser in `gpu_lab/modelshape/families.py` already describes the layout, add the model_type to `FAMILIES`
 (and to `WRAPPERS` for a multimodal config with a `text_config`). If not, write a parser. It takes a `ConfigKeys`, reads
 the shape-setting keys with `c.integer`, `c.flag`, `c.false` (a switch whose true side is not implemented),
 `c.null` (only null is understood) or `c.get`, and returns `make_shape(c, layers)`. Then list the keys that don't change
 any tensor (routing constants, dropouts, softcaps) as the family's known keys, each with a comment saying why. If a
 layout variant isn't verified, refuse it with `ShapeError`; don't guess. If the count needs a tensor kind that
-`modelshape/shape.py` lacks, add a field with a default so existing shapes don't change.
+`gpu_lab/modelshape/shape.py` lacks, add a field with a default so existing shapes don't change.
 
 To add a family from outside the repo, without editing `families.py`, call `register_family()`:
 
 ```python
 # my_families.py
-from modelshape import GQA, DenseMLP, Layer, make_shape, register_family
+from gpu_lab.modelshape import GQA, DenseMLP, Layer, make_shape, register_family
 
 
 def parse_my_dense(c):
@@ -58,7 +58,7 @@ register_family("my_dense", parse_my_dense, known_keys={"pretraining_tp"}, defau
 ```
 
 ```sh
-bin/sol-model --family-module my_families.py --config config.json --machine <machine>.json \
+gpu-lab sol --family-module my_families.py --config config.json --machine machine.json \
     --phase decode --batch 1 --context 4096 --compute-dtype fp16
 ```
 

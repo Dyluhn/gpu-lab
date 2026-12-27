@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from contract.engine.env import Env, Facts
-from contract.engine.floors import Projection, floor_parts, make_floor, model_edges, native_context
-from modelshape import ShapeError, load_shape
-from sol import CeilingError, Workload, load_ceilings, sol
-from sol.model import WorkloadError
+from gpu_lab.contract.engine.env import Env, Facts
+from gpu_lab.contract.engine.floors import Projection, floor_parts, make_floor, model_edges, native_context
+from gpu_lab.modelshape import ShapeError, load_shape
+from gpu_lab.sol import CeilingError, Workload, load_ceilings, sol
+from gpu_lab.sol.model import WorkloadError
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ROOT / "tests" / "fixtures" / "configs"

@@ -8,9 +8,9 @@ import sys
 
 import pytest
 
-from feedback.devices import discover, group_environment, select, select_group
-from feedback.probe import check
-from feedback.session import (
+from gpu_lab.feedback.devices import discover, group_environment, select, select_group
+from gpu_lab.feedback.probe import check
+from gpu_lab.feedback.session import (
     Session,
     execute,
     reserve,
@@ -167,7 +167,7 @@ def test_session_needs_probe_and_live_identity(tmp_path, monkeypatch):
 def calibration(*addresses):
     from itertools import combinations
 
-    from calibrate.run import select_calibration
+    from gpu_lab.calibrate.run import select_calibration
 
     value = {"value": 100, "method": "test", "commit": "fixture", "measured_at": "today"}
     card = {name: value for name in ("stream_gbps", "host_to_device_gbps", "dispatch_us", "graph_dispatch_us")}

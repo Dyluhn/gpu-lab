@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from contract.engine import runner, spec
-from contract.engine.fake_model import Timing
-from contract.engine.fake_server import FakeServer
-from contract.engine.floors import model_edges
-from contract.engine.metrics import load_map
-from contract.engine.verdict import merge, verdict
+from gpu_lab.contract.engine import runner, spec
+from gpu_lab.contract.engine.fake_model import Timing
+from gpu_lab.contract.engine.fake_server import FakeServer
+from gpu_lab.contract.engine.floors import model_edges
+from gpu_lab.contract.engine.metrics import load_map
+from gpu_lab.contract.engine.verdict import merge, verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "contract"

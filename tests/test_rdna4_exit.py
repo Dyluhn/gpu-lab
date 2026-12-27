@@ -2,7 +2,7 @@
 
 import os
 import pytest
-from safety.rdna4_exit import (
+from gpu_lab.safety.rdna4_exit import (
     enable_hip_launch_blocking,
     rdna4_safe_exit,
     rdna4_warmup_matmul,

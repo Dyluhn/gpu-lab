@@ -12,12 +12,8 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-try:
-    from radiance import kernel_contract as kc
-    from radiance import gpulab
-except ModuleNotFoundError:
-    import kernel_contract as kc
-    import gpulab
+from gpu_lab.radiance import gpulab
+from gpu_lab.radiance import kernel_contract as kc
 
 
 ROOT = Path(__file__).resolve().parent

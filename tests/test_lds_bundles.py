@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("yaml")
-from safety.lds_check import (
+from gpu_lab.safety.lds_check import (
     check_object,
     extract_device_code_objects,
     find_readobj_tool,

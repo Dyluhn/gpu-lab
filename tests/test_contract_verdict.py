@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from contract.engine import runner
-from contract.engine.verdict import (FLOOR_ABOVE, Cell, MergeError, at_least, at_most, cliff_cells, drop_cells,
+from gpu_lab.contract.engine import runner
+from gpu_lab.contract.engine.verdict import (FLOOR_ABOVE, Cell, MergeError, at_least, at_most, cliff_cells, drop_cells,
                                      efficiency_cell, merge, verdict)
 
 

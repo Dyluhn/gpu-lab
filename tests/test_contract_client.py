@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from contract.engine.client import Client, RequestError, token_logprobs
-from contract.engine.fake_server import FakeServer
-from contract.engine.metrics import JsonSum, MetricsError, Series, _json_sum, _value, load_map, parse_prometheus
-from contract.engine.prompts import PromptError, Prompts
+from gpu_lab.contract.engine.client import Client, RequestError, token_logprobs
+from gpu_lab.contract.engine.fake_server import FakeServer
+from gpu_lab.contract.engine.metrics import JsonSum, MetricsError, Series, _json_sum, _value, load_map, parse_prometheus
+from gpu_lab.contract.engine.prompts import PromptError, Prompts
 
 
 def test_token_logprobs_both_styles():

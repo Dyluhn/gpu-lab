@@ -1,6 +1,6 @@
 # Fast feedback for GPU changes
 
-Use `bin/gpu-lab feedback` from the repository root to answer three questions after an edit.
+Use `gpu-lab feedback` to answer three questions after an edit.
 
 1. Did the intended device and code run?
 2. Do the affected cases still agree with an independent answer?
@@ -11,11 +11,14 @@ Each invocation writes its own directory. A result never replaces a baseline or 
 
 ## Pick a device
 
-Use Linux with the AMD KFD driver, ROCm and the repository's Python 3.12 environment. Set `ROCM_PATH`
-when HIP is outside the standard library search path. The examples use Bash.
+Use Linux with the AMD KFD driver and ROCm. Set `ROCM_PATH` when HIP is outside
+the standard library search path. The examples use Bash. The installed CLI works in
+your project. In a checkout use `bin/gpu-lab` or activate the development environment.
+For a standalone PyTorch example, run `gpu-lab init kernels --template kernel`.
+Checkout examples below use paths relative to the repository root.
 
 ```bash
-lab=(bin/gpu-lab feedback)
+lab=(gpu-lab feedback)
 "${lab[@]}" devices
 # Replace the example address with an idle card from the listing.
 pci=0000:01:00.0
@@ -121,7 +124,7 @@ reference, tolerance and timing method in every arm. Put logs on stderr and emit
 - For a new serving engine, a worker can load a local model, check fixed outputs or scores and time
   a fixed sequence. Give different phases distinct IDs. Loading the model in every arm affects
   turnaround time, even if only its execution is timed.
-- For an existing HIP trace, `bin/gpu-lab feedback rank dispatch.csv --agent ID --top 5` reports
+- For an existing HIP trace, `gpu-lab feedback rank dispatch.csv --agent ID --top 5` reports
   exclusive device time and overlapping intervals separately. Use the trace's device ID.
   A time share identifies a place to investigate. It cannot establish the gain from an edit.
 
@@ -256,7 +259,7 @@ IDs, per-step or per-stream decode latency, prompt latency and arrival interfere
 differences fail. Background streams may be cancelled at different times during the arrival test.
 The result splits length changes from changes inside the common prefix and withholds a positive
 verdict when either occurs. Compare any two saved reports with
-`bin/gpu-lab feedback radiance-parity FIRST/diag/diagnose.json OTHER/diag/diagnose.json`.
+`gpu-lab feedback radiance-parity FIRST/diag/diagnose.json OTHER/diag/diagnose.json`.
 When the reports include prompt sizes and mixed step counters, `arrival_scheduling` groups
 time to first token by background stream count and the number of steps combining prefill
 with decode. A request near the token budget can take an extra step with active streams.
@@ -323,9 +326,9 @@ an inconclusive result. Any slowdown blocks a win. All remaining cases must be f
 the margin. Identical artifacts that show a timing shift indicate a noisy control.
 
 ```bash
-bin/gpu-lab feedback inspect runs/change
-bin/gpu-lab feedback summarize runs/repeat-1 runs/repeat-2 runs/repeat-3 --full
-bin/gpu-lab feedback radiance-review --replay runs/all-shapes --score runs/quality --bench runs/diagnose
+gpu-lab feedback inspect runs/change
+gpu-lab feedback summarize runs/repeat-1 runs/repeat-2 runs/repeat-3 --full
+gpu-lab feedback radiance-review --replay runs/all-shapes --score runs/quality --bench runs/diagnose
 ```
 
 `summarize` recomputes the decisions from saved paired trials. Supply at least two complete

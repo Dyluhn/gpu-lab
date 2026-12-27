@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from feedback.judge import Case, Trial, judge, order
-from feedback.session import save
-from radiance.feedback_review import review
+from gpu_lab.feedback.judge import Case, Trial, judge, order
+from gpu_lab.feedback.session import save
+from gpu_lab.radiance.feedback_review import review
 
 
 def panel():

@@ -7,8 +7,8 @@ import subprocess
 
 import pytest
 
-from calibrate import run
-from sol import ceilings
+from gpu_lab.calibrate import run
+from gpu_lab.sol import ceilings
 
 PCI_A = "0000:21:00.0"
 PCI_B = "0000:22:00.0"

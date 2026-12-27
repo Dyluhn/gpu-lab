@@ -4,8 +4,8 @@ import struct
 
 import pytest
 
-from feedback.cli import dispatch, parser
-from radiance.feedback_cases import Reader
+from gpu_lab.feedback.cli import dispatch, parser
+from gpu_lab.radiance.feedback_cases import Reader
 
 
 def pack(fmt, *values):

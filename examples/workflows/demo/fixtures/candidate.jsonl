@@ -1,0 +1,4 @@
+{"prompt":0,"pos":1,"token":" blue","top":{" blue":-0.28," gray":-1.8," green":-3.1}}
+{"prompt":0,"pos":2,"token":" sky","top":{" sky":-0.14," water":-2.9," sea":-3.3}}
+{"prompt":1,"pos":1,"token":" four","top":{" four":-0.15," five":-2.8," three":-3.1}}
+{"prompt":1,"pos":2,"token":".","top":{".":-0.23,"!":-2.1,"?":-3.0}}

@@ -5,7 +5,7 @@ Fast tier: `python3 -m pytest -q` (slow CPU tests: `-m slow`) and `python3 -m un
 
 | id | requirement | check |
 |---|---|---|
-| R1 | no architecture or model constants in source | `rg -n -i -e qwen -e flash.?next -e deepseek -e mixtral -e 'llama-?[0-9]' -e gemma --glob '!**/fixtures/**' --glob '!modelshape/families.py' --glob '!**/*.md' --glob '!third_party/**' --glob '!tests/**' --glob '!**/test_*.py' .` is empty (`modelshape/families.py` is the one place `model_type` names belong; tests may name real models in fixtures; `llama-?[0-9]` names Llama models without matching the exllamav3 library or the llama.cpp engine) |
+| R1 | no architecture or model constants in source | `rg -n -i -e qwen -e flash.?next -e deepseek -e mixtral -e 'llama-?[0-9]' -e gemma --glob '!**/fixtures/**' --glob '!gpu_lab/modelshape/families.py' --glob '!scripts/check_privacy.py' --glob '!**/*.md' --glob '!third_party/**' --glob '!tests/**' --glob '!**/test_*.py' .` is empty (`gpu_lab/modelshape/families.py` is the one place `model_type` names belong; the privacy scanner has a host-name pattern that also matches the search, tests may name real models in fixtures, `llama-?[0-9]` names Llama models without matching the exllamav3 library or the llama.cpp engine) |
 | R2 | nothing about one person's machine in the tree: no home or mount paths, user or host names, private IPs, device serials or secrets | `python3 scripts/check_privacy.py` exits 0 (CI runs it on every push) |
 | R3 | config.json parses into one shape for every fixture family; param count within 0.5% of published | `pytest tests/test_modelshape.py` |
 | R4 | an unknown shape-changing config key is refused by name | `pytest tests/test_modelshape.py -k refuse` |
@@ -20,6 +20,13 @@ Fast tier: `python3 -m pytest -q` (slow CPU tests: `-m slow`) and `python3 -m un
 | R13 | every external tool pinned once at its newest release or a written reason; one install command | `uv lock --check` passes; TOOLS.md lists each pin with its newest release (`tests/test_tools_table.py`) |
 | R14 | a test whose dependency is absent SKIPs by name, never errors or passes | `python3 -m pytest -q -rs` on a machine without the optional deps shows SKIP lines naming the dependency, 0 errors |
 | R15 | a fresh clone installs and passes CPU tests without optional tools | `git archive --format=tar --prefix=gpu-lab/ HEAD \| podman run --rm -i --pull=never ghcr.io/astral-sh/uv:python3.12-bookworm-slim sh -ec 'tar -x -C /tmp && cd /tmp/gpu-lab && uv sync --frozen --group dev && .venv/bin/python -m pytest -q -rs && .venv/bin/python -m unittest discover -s radiance -p "test_*.py"'` (check `podman images` for the image first; installing dependencies needs network access) |
+
+## Installation and workflows
+
+`python -m pytest -q -m "not gpu" tests/test_cli.py tests/test_wrappers.py tests/test_workflow.py`
+checks command routing, existing launchers, templates, offline validation, server
+controls and report status. The [installed-wheel check](CONTRIBUTING.md#test-the-distribution)
+verifies that Python imports, bundled assets and nested commands also work outside the checkout.
 
 ## Local change feedback
 

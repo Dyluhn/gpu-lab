@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from modelshape import (DenseMLP, MoE, ShapeError, active_params, embedding_params, hyper_params, indexer_params,
+from gpu_lab.modelshape import (DenseMLP, MoE, ShapeError, active_params, embedding_params, hyper_params, indexer_params,
                         load_shape, mtp_params, parse_config, total_params)
 
 CONFIGS = Path(__file__).resolve().parent / "fixtures" / "configs"

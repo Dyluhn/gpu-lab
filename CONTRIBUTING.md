@@ -1,47 +1,96 @@
-# Contributing to gpu-lab
+# Contributing to GPU Lab
 
-Thanks for helping. gpu-lab's value is that its numbers can be trusted, so the bar is about evidence more than style.
+A useful change makes an assumption visible, measures something reproducibly or
+helps another person get the same answer. Include a test that would catch the
+problem your change addresses.
 
 ## Setup
 
+Use a fresh checkout and Python 3.12 for development. The installed core supports
+Python 3.11 and later on Linux.
+
 ```sh
-uv sync --group dev                  # Python 3.12; core needs only PyYAML
-uv run python -m pytest -q           # fast CPU suite, must stay green and fast (a few seconds)
-uv run python -m pytest -q -m slow   # slow CPU tests (fake-server contract rounds, hipcc builds)
-python3 -m unittest discover -s radiance -p 'test_*.py'
-python3 scripts/check_privacy.py     # CI fails on any hit
+uv sync --frozen --python 3.12 --group dev
+. .venv/bin/activate
+gpu-lab doctor
+gpu-lab demo
+python -m pytest -q -rs
+python -m pytest -q -m slow
+python -m pytest -q radiance/test_accept.py
+python -m unittest discover -s radiance -p 'test_*.py'
+python scripts/check_privacy.py
 ```
 
-## Rules of the road
+Optional tools are locked for Python 3.12. Add the groups you need to the sync
+command. For example, `uv sync --frozen --python 3.12 --group dev --group trace`
+enables additional trace readers. Keep groups you still use in the command, since
+an exact sync can remove packages outside the selected groups.
 
-- **Fail closed.** An input the code does not understand is refused by name, never guessed. A config key `modelshape`
-  does not read, a metric a benchmark cannot measure, a ceiling without provenance: each is an error or an explicit
-  `SKIP`/`untested`, never a silent default. Opt-in escape hatches (`--best-effort`) must say loudly what they assumed.
-- **Measured, not quoted.** Ceilings come from `gpu-lab-calibrate` on the machine in question, never from a datasheet.
-- **Every check has a control.** A test that cannot fail is not coverage. New contract checks come with a fake-server
-  fault that makes them fail (`contract/engine/fake_model.py`); new model families come with a fixture whose parameter
-  count matches the checkpoint exactly (docs/ADDING_A_MODEL.md).
-- **Nothing about your machine in the tree.** No home paths, hostnames, private IPs, device serials, user names or
-  tokens. Use placeholders (`/home/user`, `127.0.0.1`, `0000:01:00.0`). `scripts/check_privacy.py` enforces it.
-- **No architecture or model constants outside `modelshape/families.py`** (and fixtures/tests). Engine-specific code
-  lives in its adapter (`radiance/`), or in data files (metrics maps, trace category presets).
+| Group | Includes |
+|---|---|
+| `trace` | TraceLens and Holistic Trace Analysis for non-CSV traces |
+| `counters` | IntelliKit Metrix and Linex |
+| `tuning` | kernel_tuner |
+| `serving` | GuideLLM and CPU PyTorch for load generation |
 
-## Tests and markers
+A PyTorch GPU worker runs with its own `python3` on `PATH` and needs a ROCm build
+of PyTorch. `envs/rocm_env_setup.sh` documents the separate ROCm toolchain.
+Only the Magpie and ExLlamaV3 integrations need the optional submodules.
+To prepare them from a clean checkout, run `git submodule update --init` and
+then `scripts/apply_patches.sh`.
 
-- Default `pytest -q` runs the fast CPU suite. Mark anything over ~0.25 s `@pytest.mark.slow`.
-- Mark anything that needs a real GPU `@pytest.mark.gpu`; it never runs in CI. Say in the PR which card and ISA you ran
-  it on (`rocminfo` name, e.g. gfx1103) and paste the result.
-- A test whose optional dependency is missing must `pytest.skip`/`importorskip` naming the dependency.
+## Where to make a change
 
-## Running on real GPUs
+- `gpu_lab/cli.py` routes the installed `gpu-lab` command, `python -m gpu_lab` and
+  the launchers in `bin/`. Load optional dependencies only when a command needs them.
+- `gpu_lab/workflow/` holds validation, execution and report rendering.
+  For a new step, define its allowed inputs, run the same code as the direct
+  command, preserve the native evidence and document units and status codes.
+  Update [the workflow reference](docs/WORKFLOWS.md) and add success and failure controls.
+- Keep runtime assets in the package allowlist in `pyproject.toml`. Resolve them
+  with `gpu_lab.paths` so an installed wheel works outside a source tree.
+  Treat the working directory as belonging to the caller.
+- Model parsers live in `gpu_lab/modelshape/families.py`. Keep architecture
+  constants there and in fixtures or tests. See [adding a model](docs/ADDING_A_MODEL.md).
+  Engine-specific settings belong in adapter code or data files such as metrics maps.
+- Use a measured profile for hardware ceilings. Reject unknown inputs and mark
+  unavailable evidence as skipped or untested. Document any approximations.
+  For a new contract check add a fault to `gpu_lab/contract/engine/fake_model.py`
+  and verify that it causes the intended failure.
 
-- Run GPU work through `bin/gpu-guard run -- ...` and select one card (`ROCR_VISIBLE_DEVICES`); avoid the card driving
-  your display.
-- Tear GPU processes down with `bin/gpu-safe-exit --pid PID` rather than `kill -9`.
-- Hardware results in docs or TOOLS.md carry the date, the card, the ISA and the exact command.
+## Test the distribution
+
+Build the source archive, then build a wheel from the archive. Test with a clean
+interpreter so an editable install cannot hide missing files.
+
+```sh
+uv lock --check
+uv build --no-sources
+uv venv --python 3.11 .venv-wheel
+uv pip install --python .venv-wheel/bin/python dist/*.whl
+.venv-wheel/bin/python -I scripts/smoke_install.py
+```
+
+`scripts/smoke_install.py` runs installed commands in a temporary directory with
+spaces in its name, checks reports and uses a local HTTP test server. CI also
+checks the [command table](TOOLS.md) and [requirements](REQUIREMENTS.md).
+
+## Tests and hardware
+
+- The default pytest run covers fast CPU tests. Mark longer controls with
+  `@pytest.mark.slow`. Use `python -m pytest -m 'not gpu'` for both CPU suites.
+- Mark tests that need real hardware with `@pytest.mark.gpu`. They stay out of
+  hosted CI. A missing optional dependency should trigger a skip naming it.
+- For measurements, choose a free non-display card and use the
+  [guarded feedback commands](docs/FEEDBACK.md). Use `gpu-lab guard run -- ...`
+  for direct jobs and `gpu-lab safe-exit --pid PID` for a process you own.
+- Include the date, hardware target, command, result and limitations with any
+  hardware claim. State when a check only compiled code or inspected a binary.
 
 ## Pull requests
 
-- One topic per PR, with tests. Keep commits focused; explain *why* in the message.
-- RDNA 3 and RDNA 4 results are both welcome; if you only have one, say which.
-- By contributing you agree your contribution is licensed under Apache-2.0 (LICENSE).
+Keep each pull request focused. Describe the effect on users and how you tested
+it. Check the staged files for personal paths, hostnames, private IPs, device
+serials, credentials and run data. Use placeholders such as `/home/user`,
+`127.0.0.1` and `0000:01:00.0`. Contributions are licensed under
+[Apache-2.0](LICENSE).

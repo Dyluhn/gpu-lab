@@ -1,0 +1,10 @@
+# Edit the URL and model ID before running. Use a server you control.
+schema = 1
+name = "Serving API smoke test"
+
+[steps.api]
+tool = "contract"
+url = "http://127.0.0.1:8000"
+model = "toy"
+contract = "smoke.yaml"
+metrics_map = "minimal_http_only"

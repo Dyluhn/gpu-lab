@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from modelshape import (GQA, ConfigKeys, DenseMLP, Layer, ShapeError, ShapeWarning, load_family_module, make_shape,
+from gpu_lab.modelshape import (GQA, ConfigKeys, DenseMLP, Layer, ShapeError, ShapeWarning, load_family_module, make_shape,
                         parse_config, register_family, total_params)
-from modelshape import families
-from sol.cli import main
+from gpu_lab.modelshape import families
+from gpu_lab.sol.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ROOT / "tests" / "fixtures" / "configs"
@@ -20,7 +20,7 @@ LLAMA_8B = 8_030_261_248  # meta-llama/Llama-3.1-8B, see test_modelshape.py
 
 # A family module as a user would write it: a renamed llama with one extra key known not to change the shape.
 FAMILY_MODULE = textwrap.dedent('''
-    from modelshape import GQA, DenseMLP, Layer, make_shape, register_family
+    from gpu_lab.modelshape import GQA, DenseMLP, Layer, make_shape, register_family
 
 
     def parse_toy(c):
@@ -225,5 +225,5 @@ def test_cli_best_effort_prints_the_warning_on_stderr(tmp_path, capsys):
     code, _, err = run(capsys, "--config", str(path))
     assert code == 2 and "'hc_count'" in err
     code, out, err = run(capsys, "--config", str(path), "--best-effort")
-    assert code == 0 and "sol-model: warning: best effort: config keys 'hc_count'" in err
+    assert code == 0 and "gpu-lab sol: warning: best effort: config keys 'hc_count'" in err
     assert "best effort: config keys 'hc_count'" in out  # also listed under the report's assumptions

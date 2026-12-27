@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from modelshape import Indexer, load_shape
-from sol import (CeilingError, Workload, WorkloadError, blocks_scored, indexed_keys_seen, keys_seen, load_ceilings,
+from gpu_lab.modelshape import Indexer, load_shape
+from gpu_lab.sol import (CeilingError, Workload, WorkloadError, blocks_scored, indexed_keys_seen, keys_seen, load_ceilings,
                  parse_calibration, sol)
-from sol.cli import main
+from gpu_lab.sol.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ROOT / "tests" / "fixtures" / "configs"

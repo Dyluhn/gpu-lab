@@ -1,14 +1,14 @@
 # SOL and modelshape: decisions, rejections, oracles (2026-11-17)
 
-`bin/sol-model --config <config.json> --machine <machine.json> --phase decode --batch 1 --context 4096 --compute-dtype fp16`
+`gpu-lab sol --config <config.json> --machine <machine.json> --phase decode --batch 1 --context 4096 --compute-dtype fp16`
 prints the per-rank floor of one step: weight bytes per tensor class, KV/state bytes per attention kind, matmul and
 attention FLOPs, indexer scoring FLOPs, link bytes, host-to-card bytes, an optional dispatch floor, the bound, and
 the ratio to `--step-ms`. `--json` for tools.
-Nothing has a model or machine default. The calibration schema is in `sol/ceilings.py`'s docstring.
+Nothing has a model or machine default. The calibration schema is in `gpu_lab/sol/ceilings.py`'s docstring.
 
 ## Decided
 
-- **Shape comes from config.json only, one parser per family keyed by `model_type`** (`modelshape/families.py`).
+- **Shape comes from config.json only, one parser per family keyed by `model_type`** (`gpu_lab/modelshape/families.py`).
   Each parser reads the keys that set the shape; every other key must be on a list of keys known not to change it.
   An unknown key is refused by name. Strict on purpose: an unread key can add tensors, and a wrong count looks
   like a right one. Cost: a harmless new key in a future config is refused until someone lists it.
@@ -32,7 +32,7 @@ Nothing has a model or machine default. The calibration schema is in `sol/ceilin
   ngram (see the qwen4_exp entry). Added **kv** and **state** classes (default 16) beyond the five in the spec:
   cache precision is a first-order lever (fp8 KV, fp32 recurrent state) and has no other place to go.
 - **Replicated classes (2026-11-17, second pass)**: router, hyper_connections, indexer and ple weights are whole on
-  every tensor-parallel rank (`REPLICATED` in `sol/model.py`), so their bytes and their matmul FLOPs are not
+  every tensor-parallel rank (`REPLICATED` in `gpu_lab/sol/model.py`), so their bytes and their matmul FLOPs are not
   divided by TP. **This changed the router for every existing MoE family**: before, the router was in dense_mlp and
   divided by TP, which under-stated per-rank bytes at TP > 1 (Mixtral TP 2: 2 MB per rank, not 1 MB). TP 1 numbers
   are unchanged. Engines replicate the router because every rank must agree on the routing; radiance does.
@@ -58,7 +58,7 @@ Nothing has a model or machine default. The calibration schema is in `sol/ceilin
     checkpoint's 128 shards. `split_ngram_parts` is storage only. GPU-side projections (key [hc*h, ple_dim], value
     [h, ple_dim], three hc*h norms, conv [hc*h, 4]) are class ple, replicated. The table rows are class ngram and
     live in host memory: SOL counts 16 * 160 * bits/8 bytes per token as host-to-card traffic, bounded by the new
-    calibration key `host_to_device_gbps` (the name `calibrate/run.py` already writes), and refuses by name when a
+    calibration key `host_to_device_gbps` (the name `gpu_lab/calibrate/run.py` already writes), and refuses by name when a
     model has host-side rows and the key is missing. A model without them never needs it.
   - *MTP*: one layer (indexed full attention, MoE, two connections) behind fc_hidden and fc_embedding [h, h],
     pre_fc_norm_hidden [hc*h], pre_fc_norm_embedding [h] and its own mixer. The qwen3_5 glue (2h*h + 3h) does

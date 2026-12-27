@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from contract.engine import checks_correct, checks_perf, checks_soak, runner, spec
-from contract.engine.client import Client, RequestError
-from contract.engine.fake_model import Timing
-from contract.engine.fake_server import FakeServer
-from contract.engine.metrics import CANONICAL, DEFAULTS, JsonSum, MetricsReader, Series, load_map
-from sol.ceilings import load_ceilings
+from gpu_lab.contract.engine import checks_correct, checks_perf, checks_soak, runner, spec
+from gpu_lab.contract.engine.client import Client, RequestError
+from gpu_lab.contract.engine.fake_model import Timing
+from gpu_lab.contract.engine.fake_server import FakeServer
+from gpu_lab.contract.engine.metrics import CANONICAL, DEFAULTS, JsonSum, MetricsReader, Series, load_map
+from gpu_lab.sol.ceilings import load_ceilings
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPS_DIR = ROOT / "contract" / "metrics_maps"

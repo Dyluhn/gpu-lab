@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from modelshape import load_shape
-from sol import CeilingError, Workload, WorkloadError, load_ceilings, parse_calibration, sol
-from sol.ceilings import card_ceilings
-from sol.cli import main
-from sol.model import CLASSES, bits_per_class
+from gpu_lab.modelshape import load_shape
+from gpu_lab.sol import CeilingError, Workload, WorkloadError, load_ceilings, parse_calibration, sol
+from gpu_lab.sol.ceilings import card_ceilings
+from gpu_lab.sol.cli import main
+from gpu_lab.sol.model import CLASSES, bits_per_class
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ROOT / "tests" / "fixtures" / "configs"

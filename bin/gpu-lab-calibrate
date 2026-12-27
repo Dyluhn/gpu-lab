@@ -1,5 +1,2 @@
-#!/usr/bin/env bash
-set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export PYTHONPATH="${ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
-exec "${GPU_LAB_PYTHON:-python3}" -m calibrate.run "$@"
+#!/bin/sh
+exec "$(dirname "$(readlink -f "$0")")/gpu-lab" calibrate raw "$@"

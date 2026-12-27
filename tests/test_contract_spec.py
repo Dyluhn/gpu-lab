@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from contract.engine import runner, spec
-from contract.engine.verdict import verdict
+from gpu_lab.contract.engine import runner, spec
+from gpu_lab.contract.engine.verdict import verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 FULL = ROOT / "contract" / "contracts" / "full.yaml"

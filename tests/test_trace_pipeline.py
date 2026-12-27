@@ -1,13 +1,14 @@
 """Generic trace categories, busy/idle reporting and command-line capture tests."""
 import csv
 import json
+import shlex
 from pathlib import Path
 import subprocess
 import sys
 
 import pytest
 
-from trace.analyzer import analyze_events, analyze_rocprof_csv_dir, categorize, load_categories
+from gpu_lab.trace.analyzer import analyze_events, analyze_rocprof_csv_dir, categorize, load_categories
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES_DIR = ROOT / "trace" / "fixtures"
@@ -76,7 +77,7 @@ def test_trace_capture_dry_run_preserves_command_arguments(tmp_path):
     proc = subprocess.run([str(TRACE_STEP_SH), "capture", "--out-dir", str(tmp_path), "--dry-run", "--",
                            "some-engine", "--model", "model with spaces"], capture_output=True, text=True, check=True)
     assert "gpu-guard run -- rocprofv3" in proc.stdout
-    assert "some-engine --model model\\ with\\ spaces" in proc.stdout
+    assert shlex.split(proc.stdout.split("Dry run: ", 1)[1])[-3:] == ["some-engine", "--model", "model with spaces"]
 
 
 def test_guidellm_requires_model():

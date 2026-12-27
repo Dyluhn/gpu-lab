@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import pytest
 
-from guard.gpu_guard import (
+from gpu_lab.guard.gpu_guard import (
     GpuGuard,
     KernelMonitor,
     ProcessIdentity,

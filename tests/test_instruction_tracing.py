@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from trace.att_helper import build_att_capture_command, load_trace_decoder
+from gpu_lab.trace.att_helper import build_att_capture_command, load_trace_decoder
 
 
 def test_omitting_kernel_filter_is_refused():

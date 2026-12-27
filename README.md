@@ -1,126 +1,148 @@
-# gpu-lab
+# GPU Lab
 
-Measured-ceiling tools for LLM inference on AMD RDNA 3 and RDNA 4 GPUs and APUs.
+[![CI](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dyluhn/gpu-lab/actions/workflows/ci.yml)
+[Releases](https://github.com/Dyluhn/gpu-lab/releases) · [Workflow guide](docs/WORKFLOWS.md) · [Command reference](TOOLS.md) · [Contributing](CONTRIBUTING.md)
 
-**Testing a kernel edit?** Start with `bin/gpu-lab feedback devices` and the
-[feedback guide](docs/FEEDBACK.md). Compare a change against a reference on a selected GPU,
-read a compact JSON verdict and rerun the exact workload. Includes HIP and PyTorch examples,
-parameter search, Radiance fixture replay and offline model checks.
+GPU Lab is a command-line toolkit for testing inference workloads. Estimate a model's
+latency floor, find idle time in a trace, check output quality, or test a running
+OpenAI-compatible server. On AMD RDNA 3 and 4, you can also measure hardware limits
+and compare kernel changes on a selected GPU.
 
-gpu-lab answers four questions with numbers you measured, not datasheet values:
+Run a command on its own, or keep the steps and acceptance limits in a
+`gpu-lab.toml` file alongside your project. One run gives you a browser report,
+a Markdown summary, structured JSON and an exit status for CI.
 
-1. **What can this machine do?** `gpu-lab-calibrate` measures memory bandwidth, host-to-device bandwidth, sustained
-   WMMA TFLOP/s per dtype, kernel dispatch latency and card-to-card bandwidth.
-2. **How fast could this model run on it?** `sol-model` reads a Hugging Face `config.json` and those ceilings and gives
-   the speed-of-light floor of one decode or prefill step, and what bounds it.
-3. **Does my serving engine hold up?** `gpu-lab-contract` drives any OpenAI-compatible server through decode at every
-   batch size, context depths, prefill lengths, prefix caching, batch invariance, preemption, determinism, request
-   features and a soak, and judges each cell by rule against the floor.
-4. **Is my quantized model still the same model?** `kld-compare` scores KL divergence and top-1 agreement between two
-   servers, two saved logprob files, or two EXL3 checkpoints.
+## Try it without a GPU
 
-Plus the safety and analysis tools around them: a GPU job guard, a clean-teardown helper, an LDS/VGPR checker for
-compiled kernels, a trace analyzer and a kernel parameter search.
-
-## 60-second quickstart
+Use Linux and Python 3.11 or newer. The core package needs only PyYAML.
+With [uv](https://docs.astral.sh/uv/), install the [release wheel](https://github.com/Dyluhn/gpu-lab/releases/tag/v0.4.0)
+and run the offline demo.
 
 ```sh
-git clone https://github.com/Dyluhn/gpu-lab && cd gpu-lab    # mirror: https://codeberg.org/dyluhn/gpu-lab
-uv sync --group dev                     # or: python3 -m pip install pyyaml pytest
-uv run python -m pytest -q              # fast CPU suite, a few seconds, no GPU needed
+uv tool install https://github.com/Dyluhn/gpu-lab/releases/download/v0.4.0/gpu_lab-0.4.0-py3-none-any.whl
+gpu-lab doctor
+gpu-lab demo --out runs/demo
 ```
 
-With ROCm installed (`hipcc` on `PATH`, or `ROCM_PATH` set):
+<details>
+<summary>Install with pip or run from a checkout</summary>
 
 ```sh
-lspci -D | grep -iE 'vga|display'      # find your card's PCI address, e.g. 0000:01:00.0
-bin/gpu-lab-calibrate --cards 0000:01:00.0 --primary 0000:01:00.0 \
-    --results runs/calib-1 --machine machine.json --dry-run     # builds for the detected ISA, prints the plan
-bin/gpu-lab-calibrate --cards 0000:01:00.0 --primary 0000:01:00.0 \
-    --results runs/calib-2 --machine machine.json               # measures; writes machine.json (backs it up first)
-
-bin/sol-model --config path/to/config.json --machine machine.json \
-    --phase decode --batch 1 --context 4096 --compute-dtype bf16 --bits experts=4.25,attention=8,kv=8
-
-bin/gpu-lab-contract run --url http://127.0.0.1:8000 --model MODEL_ID \
-    --contract contract/contracts/fast.yaml --out runs/contract-1 \
-    --metrics-map contract/metrics_maps/vllm.json               # or llamacpp.json, radiance.json, minimal_http_only.json
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install https://github.com/Dyluhn/gpu-lab/releases/download/v0.4.0/gpu_lab-0.4.0-py3-none-any.whl
+gpu-lab --version
 ```
 
-`--dry-run` compiles the HIP benchmarks, so it also needs `hipcc`; it executes nothing on the GPU.
+For local development, clone the repository and use the checked-in launcher.
 
-## Supported hardware
+```sh
+git clone https://github.com/Dyluhn/gpu-lab.git
+cd gpu-lab
+uv sync --frozen --python 3.12 --group dev
+bin/gpu-lab demo
+```
 
-The ISA is read per card from the kernel's KFD topology; `--arch gfxNNNN` overrides it.
+A plain clone is enough. Optional third-party submodules are only needed for specific integrations.
+</details>
 
-| | RDNA 4 (gfx1200, gfx1201) | RDNA 3 (gfx1100–gfx1103, gfx1150, gfx1151) |
+Open `runs/demo/report.html` locally. Expand any step to inspect its numbers and
+limits. The **synthetic example** uses a small model configuration, invented
+hardware ceilings, a trace and two sets of saved token probabilities. It downloads
+no model, starts no server and performs no GPU work.
+
+![Synthetic example report showing a memory-bound decode step, a compute-bound prefill step, trace utilization and KL divergence](docs/assets/demo-report.png)
+
+## Make it yours
+
+```sh
+gpu-lab init my-lab
+cd my-lab
+# Edit gpu-lab.toml and replace the example inputs.
+gpu-lab run --dry-run
+gpu-lab run --out runs/first
+gpu-lab report runs/first --json
+```
+
+Choose a starting point with `gpu-lab init DIRECTORY --template NAME`.
+
+| Template | What it does | What you supply |
 |---|---|---|
-| WMMA dtypes measured | fp8, iu8, bf16, fp16 | iu8, bf16, fp16 (no fp8 WMMA in hardware: reported as `SKIP`) |
-| `gpu-lab-calibrate` | run on 2× Radeon AI PRO R9700 | every benchmark builds and emits real `v_wmma_*` instructions; not yet run on a card |
-| APUs / iGPUs | n/a | `unique_id` 0 is handled (card selected by its ROCr ordinal); one card means no `peer` test and `tp=1` |
-| `lds-check` | checked on real gfx1201 objects | checked on real gfx1103 objects |
-| `gpu-safe-exit` | run on an R9700 | not yet run on a card (nothing in it is ISA-specific) |
-| `tune-search` | compiled and run on an R9700 | compiled |
+| [`demo`](examples/workflows/demo/gpu-lab.toml) | Models decode and prefill, analyzes a trace and compares outputs | Nothing. Replace the fixtures and remove `synthetic = true` when using real data. |
+| [`model`](examples/workflows/model/gpu-lab.toml) | Calibrates one GPU, then uses its measured ceilings for a decode estimate | An idle non-display GPU, ROCm with `hipcc` and your model's `config.json` |
+| [`server`](examples/workflows/server/gpu-lab.toml) | Checks API behavior and deterministic generation over HTTP | A running server you control, its URL and model ID |
+| [`kernel`](examples/workflows/kernel/gpu-lab.toml) | Compares two PyTorch implementations against an independent answer | An idle non-display GPU and ROCm PyTorch available to the worker's `python3` |
 
-`sol-model` and `gpu-lab-contract` are hardware-agnostic: they use whatever ceilings you calibrated and whatever server
-you point them at. TOOLS.md has every tool's exact verification status and the reference machine's measured numbers.
+A workflow can be as small as this check on a saved rocprofv3 trace.
 
-## Tools
+```toml
+schema = 1
+name = "Decode trace"
 
-| command | what it answers |
-|---|---|
-| `bin/gpu-lab-calibrate` | this machine's ceilings (stream, H2D, WMMA per dtype, dispatch, card-to-card) → `machine.json` |
-| `bin/sol-model` | the speed-of-light floor of one decode/prefill step for a model on that machine, per rank, and its bound |
-| `bin/gpu-lab-contract` | whether a running OpenAI-compatible server holds at every operating point (`contract/README.md`) |
-| `bin/kld-compare` | KL divergence / top-1 agreement between two models (`--backend openai`, `saved` or `exllamav3`) |
-| `bin/gpu-guard` | a job wrapper: card idle and healthy before and after, VRAM limits, driver-fault watch, emergency stop |
-| `bin/gpu-safe-exit` | tear a GPU process down without a driver hang (`bin/rdna4-exit` is the old name) |
-| `bin/lds-check` | LDS bytes per kernel against its target's limit, plus VGPRs, SGPRs, spills, scratch |
-| `bin/trace-analyze` | where device time goes, by op class, from rocprofv3 or PyTorch traces (`--categories generic_hip\|vllm\|radiance\|FILE`) |
-| `bin/tune-search` | which kernel parameter combinations to try within the LDS limit; optionally compiles each |
-| `bin/gpu-lab`, `bin/gpu-lab-queue` | optional adapter for the radiance inference engine (`radiance/README.md`) |
-
-## New models and new engines
-
-- **A model architecture gpu-lab doesn't know:** `modelshape` is fail-closed — every `config.json` key must be
-  understood or the model is refused by name, and every family has a fixture whose parameter count matches the
-  checkpoint exactly. Register your own family without forking with `--family-module my_family.py`, or explore an
-  unknown architecture with `--best-effort` (warns instead of refusing; counts unverified). See
-  [docs/ADDING_A_MODEL.md](docs/ADDING_A_MODEL.md). Built in: Llama, Mixtral, Mistral, Gemma 3, Gemma 4 (dense and
-  MoE), Qwen3 MoE, Qwen3.5/3.8 (dense and MoE), Qwen4 MoE and the hybrid Qwen4 experimental family, DeepSeek-V3, Ling (`bailing_moe`).
-- **A serving engine:** anything that speaks the OpenAI HTTP API works with `gpu-lab-contract` and
-  `kld-compare --backend openai`. A metrics map tells the contract where your engine's Prometheus counters are. See
-  [docs/ADDING_AN_ENGINE.md](docs/ADDING_AN_ENGINE.md).
-
-## Layout
-
-```
-calibrate/   HIP microbenchmarks + runner          modelshape/  config.json -> exact parameter counts
-sol/         speed-of-light step model             contract/    serving contract runner, presets, fake server
-kld/         KL comparison backends                trace/       trace analyzer, category presets, counter probe
-safety/      gpu-safe-exit, lds-check              guard/       gpu-guard
-tuning/      kernel search spaces                  radiance/    optional radiance engine adapter
-claude/      optional Claude Code GPU-gate hook and MCP config (not installed by default)
-third_party/ optional submodules (Magpie, exllamav3); patches/ holds the local changes applied to them
+[steps.decode]
+tool = "trace"
+path = "profiles/kernel_trace.csv"
+steps = 100
+categories = "generic_hip"
+limits = { min_busy_pct = 80, max_step_ms = 4.5 }
 ```
 
-**Optional submodules.** Nothing in the core needs them, and a plain `git clone` leaves `third_party/` empty; the
-tests that need them skip by name. For the exllamav3 KLD backend or Magpie's kernel comparison:
-`git submodule update --init && scripts/apply_patches.sh`.
+Here `steps = 100` is the number of decode steps captured in the trace. Set limits
+from your baseline. A failed limit stops the run, preserves the evidence and exits
+with `1`. Without `--out`, each run creates a fresh directory under `runs/`.
+[See the full workflow reference and CI recipe](docs/WORKFLOWS.md).
 
-## Tests
+## Work directly with a tool
+
+Use `gpu-lab --help` to browse commands and `gpu-lab help COMMAND` for options.
+
+| Goal | Command | Guide |
+|---|---|---|
+| Check the installation or find an AMD card | `doctor`, `devices` | [Device selection](docs/FEEDBACK.md#pick-a-device) |
+| Measure memory, matrix throughput, links and dispatch | `calibrate` | [Hardware calibration](calibrate/README.md) |
+| Estimate a step's lower bound from those measurements | `sol` | [Model assumptions](sol/NOTES.md) · [Add a model](docs/ADDING_A_MODEL.md) |
+| Analyze rocprof CSV, JSON or PyTorch traces | `trace`, `trace capture`, `trace probe` | [Tracing](docs/WORKFLOWS.md#trace) |
+| Score KL divergence and top-1 agreement | `kld` | [Saved files, servers and EXL3](kld/README.md) |
+| Check an existing server or run GuideLLM | `contract run`, `contract verdict`, `benchmark` | [Serving contracts](contract/README.md) · [Add an engine](docs/ADDING_AN_ENGINE.md) |
+| Compare workers or review saved comparisons | `feedback` | [Kernel feedback](docs/FEEDBACK.md) |
+| Enumerate or compile variants and inspect objects | `tune`, `lds` | [Tuning](tuning/README.md) |
+| Monitor a GPU job or stop a process you own | `guard`, `safe-exit` | [Command reference](TOOLS.md) |
+| Work with a Radiance release or a trusted build queue | `radiance`, `queue` | [Radiance adapter](radiance/README.md) |
+
+### First hardware measurement
 
 ```sh
-uv run python -m pytest -q          # fast CPU suite (CI, every push)
-uv run python -m pytest -q -m slow  # slow CPU tests: real fake-server contract rounds, hipcc builds (~75 s)
-python3 -m unittest discover -s radiance -p 'test_*.py'
-python3 scripts/check_privacy.py    # no personal paths, hosts, private IPs or secrets in the tree
+gpu-lab doctor --require kfd --require hipcc
+gpu-lab devices
+# Replace this example with a free, non-display PCI address from the list.
+pci=0000:01:00.0
+gpu-lab calibrate --device "$pci" --out runs/card --dry-run
+gpu-lab calibrate --device "$pci" --out runs/card
+gpu-lab sol --machine runs/card/machine.json --config /path/to/config.json \
+  --phase decode --batch 1 --context 4096 --compute-dtype fp16
 ```
 
-Install the optional analysis tools (TraceLens, HTA, kernel_tuner, GuideLLM, IntelliKit) with `uv sync --all-groups`.
-`envs/rocm_env_setup.sh` builds a ROCm environment from AMD's TheRock wheels.
+The guarded path checks the device, reserves it and verifies its HIP identity. It
+refuses display cards and busy devices. `calibrate --dry-run` previews the selection.
+The separate low-level `calibrate raw --dry-run` **compiles** the HIP benchmarks.
+
+RDNA 4 has on-card validation. RDNA 3 has build and object-inspection coverage.
+FP8 WMMA is skipped on RDNA 3. A single-card profile has no peer bandwidth and
+supports `tp = 1`. [TOOLS.md](TOOLS.md) records hardware, dates and limitations by command.
+
+## Integration notes
+
+- Only run trusted workflows. Workers execute local code and server checks send requests.
+  Review logs and JSON before sharing them. They can include paths, prompts, device IDs and endpoints.
+- The offline tools need no ROCm installation. Full-vocabulary NPZ scoring needs NumPy.
+  Optional trace readers, counters, kernel tuning and serving tools have separate
+  [Python 3.12 dependency groups](CONTRIBUTING.md#setup).
+- Upgrading from 0.3? All checkout launchers in `bin/` still work. Existing Radiance
+  invocations such as `gpu-lab speed` still route to the adapter. New integrations can
+  use `gpu-lab radiance speed`. Python modules live under `gpu_lab`. [Migration notes](docs/WORKFLOWS.md#upgrading-from-03)
+  cover extensions and command names.
 
 ## License
 
-Apache-2.0 (LICENSE). `calibrate/wmmapeak.hip` is derived from the radiance engine; see `calibrate/NOTICE`.
-Contributions welcome: CONTRIBUTING.md.
+[Apache-2.0](LICENSE). The WMMA benchmark derives from Radiance. See
+[calibrate/NOTICE](calibrate/NOTICE) for attribution.

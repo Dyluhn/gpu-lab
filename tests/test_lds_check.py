@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("yaml", reason="PyYAML not installed")
 
-from safety.lds_check import check_object, find_readobj_tool
+from gpu_lab.safety.lds_check import check_object, find_readobj_tool
 
 @pytest.fixture
 def real_so():
@@ -102,7 +102,7 @@ def test_readobj_rocm_path_fallback(tmp_path, monkeypatch, directory):
 
 
 def test_missing_readobj_startup_refusal(tmp_path, monkeypatch, capsys):
-    from safety.lds_check import main
+    from gpu_lab.safety.lds_check import main
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     monkeypatch.delenv("ROCM_PATH", raising=False)
     assert main([str(tmp_path / "object.so")]) != 0

@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from contract.engine import checks_correct, checks_features, checks_perf, checks_soak, runner, spec
-from contract.engine.fake_model import Timing
-from contract.engine.fake_server import FakeServer
-from contract.engine.floors import NO_SOL, model_edges
-from contract.engine.metrics import load_map
-from contract.engine.prompts import Prompts
+from gpu_lab.contract.engine import checks_correct, checks_features, checks_perf, checks_soak, runner, spec
+from gpu_lab.contract.engine.fake_model import Timing
+from gpu_lab.contract.engine.fake_server import FakeServer
+from gpu_lab.contract.engine.floors import NO_SOL, model_edges
+from gpu_lab.contract.engine.metrics import load_map
+from gpu_lab.contract.engine.prompts import Prompts
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "contract"
 CONTRACT = spec.load(FIXTURES / "test.yaml")

@@ -1,0 +1,22 @@
+# Set the PCI address from 'gpu-lab devices'. Place the model's config.json
+# next to this file. Set the compute dtype and storage bits for your workload.
+schema = 1
+name = "Calibrate and model a decode step"
+
+[model]
+config = "config.json"
+machine = "@measure"
+compute_dtype = "fp16"
+# Storage defaults to 16 bits per element. Override classes if needed.
+# bits = { attention = 8, dense_mlp = 8, kv = 16 }
+
+[steps.measure]
+tool = "calibrate"
+device = "REPLACE_WITH_PCI_ADDRESS"
+seconds = 3
+
+[steps.decode]
+tool = "sol"
+phase = "decode"
+batch = 1
+context = 4096

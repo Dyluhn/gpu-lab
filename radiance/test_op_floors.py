@@ -7,14 +7,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-try:
-    from radiance import kernel_contract as kc
-except ModuleNotFoundError:
-    import kernel_contract as kc
-from radiance import op_floors as floors
-from contract.engine import spec
 import yaml
-from sol.ceilings import CeilingError, Ceilings, Measured, card_ceilings
+
+from gpu_lab.contract.engine import spec
+from gpu_lab.radiance import kernel_contract as kc
+from gpu_lab.radiance import op_floors as floors
+from gpu_lab.sol.ceilings import CeilingError, Ceilings, Measured, card_ceilings
 
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/kbench"

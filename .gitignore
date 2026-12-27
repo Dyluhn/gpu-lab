@@ -10,6 +10,13 @@ tuning/manifests/variants/
 .asv/env/
 .asv/html/
 .venv
+.venv-wheel/
 third_party/LLM-Viewer/
 runs/
 *.bak.*
+
+# Local builds and generated results
+dist/
+build/
+*.egg-info/
+.gpu-lab/

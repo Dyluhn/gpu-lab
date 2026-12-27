@@ -1,0 +1,9 @@
+{
+  "_doc": "Synthetic ceilings for the offline tutorial. Use your own calibration for real measurements.",
+  "calibration": {
+    "stream_gbps": {"value": 500, "measured_at": "synthetic", "method": "tutorial fixture", "commit": "example"},
+    "matrix_tflops": {
+      "fp16": {"value": 100, "measured_at": "synthetic", "method": "tutorial fixture", "commit": "example"}
+    }
+  }
+}

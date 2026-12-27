@@ -1,12 +1,12 @@
 # Kernel tuning spaces
 
 To execute a constrained search space on a selected GPU with a known-answer worker, use
-[`bin/gpu-lab feedback tune`](../docs/FEEDBACK.md#search-a-parameter-space). It compares
+[`gpu-lab feedback tune`](../docs/FEEDBACK.md#search-a-parameter-space). It compares
 accepted variants against a fixed baseline and retains execution logs and per-case decisions.
 
-`bin/tune-search --space tuning/fixtures/vector_add.json --output reports/space.json`
+`gpu-lab tune --space tuning/fixtures/vector_add.json --output reports/space.json`
 enumerates a space without a compiler or GPU. Add `--compile` to compile each
-accepted configuration and inspect its object with `safety/lds_check.py`.
+accepted configuration and inspect its object with `gpu_lab/safety/lds_check.py`.
 Compilation requires the compiler in the space's argv template on PATH and
 `llvm-readobj` for inspection. No kernel is executed. Failed compilation,
 missing metadata and failed LDS checks produce failed variants and a nonzero exit.

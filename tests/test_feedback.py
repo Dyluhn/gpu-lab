@@ -4,9 +4,9 @@ import math
 
 import pytest
 
-from feedback.judge import Case, Trial, judge, order
-from feedback.rank import rank_intervals, read_intervals
-from feedback.worker import parse_worker
+from gpu_lab.feedback.judge import Case, Trial, judge, order
+from gpu_lab.feedback.rank import rank_intervals, read_intervals
+from gpu_lab.feedback.worker import parse_worker
 
 PCI = "0000:01:00.0"
 

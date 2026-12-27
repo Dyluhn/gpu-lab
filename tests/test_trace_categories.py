@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from trace.analyzer import available_presets, categorize, load_categories, main, resolve_categories_path
+from gpu_lab.trace.analyzer import available_presets, categorize, load_categories, main, resolve_categories_path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORIES_DIR = ROOT / "trace" / "categories"

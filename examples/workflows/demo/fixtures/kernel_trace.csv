@@ -1,0 +1,13 @@
+Start_Timestamp,End_Timestamp,Kernel_Name
+0,800000,rocblas_sgemm_strided_batched
+700000,1150000,paged_attention_v2_kernel
+1200000,1300000,fused_add_rms_norm
+1500000,2300000,rocblas_sgemm_strided_batched
+2200000,2650000,paged_attention_v2_kernel
+2700000,2800000,fused_add_rms_norm
+3000000,3800000,rocblas_sgemm_strided_batched
+3700000,4150000,paged_attention_v2_kernel
+4200000,4300000,fused_add_rms_norm
+4500000,5300000,rocblas_sgemm_strided_batched
+5200000,5650000,paged_attention_v2_kernel
+5700000,5800000,fused_add_rms_norm

@@ -2,6 +2,8 @@ name: ci
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -20,5 +22,27 @@ jobs:
         run: python -m pytest -q -m slow
       - name: radiance adapter tests
         run: python -m unittest discover -s radiance -p 'test_*.py'
+      - name: Radiance acceptance controls
+        run: python -m pytest -q radiance/test_accept.py
       - name: Every command answers --help
         run: for c in bin/*; do "$c" --help > /dev/null || { echo "$c --help failed"; exit 1; }; done
+
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python }}"
+      - name: Build the source distribution and a wheel from it
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Check the installed commands away from the checkout
+        run: |
+          python -m pip install dist/*.whl
+          python -I scripts/smoke_install.py

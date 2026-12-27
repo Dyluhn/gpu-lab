@@ -1,9 +1,2 @@
-#!/usr/bin/env bash
-# sol-model: speed-of-light floor of one decode or prefill step (sol/NOTES.md says what it assumes).
-set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export PYTHONPATH="${ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
-ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-PY="${ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3
-export PYTHONPATH="${ROOT}${PYTHONPATH:+:${PYTHONPATH}}"
-exec "${GPU_LAB_PYTHON:-$PY}" -m sol.cli "$@"
+#!/bin/sh
+exec "$(dirname "$(readlink -f "$0")")/gpu-lab" sol "$@"

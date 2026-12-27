@@ -8,7 +8,12 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPERS = ("gpu-lab", "gpu-lab-queue", "sol-model", "kld-compare")
+WRAPPERS = {
+    "gpu-lab": [], "gpu-lab-queue": ["queue"], "sol-model": ["sol"], "kld-compare": ["kld"],
+    "gpu-lab-contract": ["contract"], "gpu-lab-calibrate": ["calibrate", "raw"], "trace-analyze": ["trace"],
+    "tune-search": ["tune"], "gpu-safe-exit": ["safe-exit"], "rdna4-exit": ["rdna4-exit"],
+    "gpu-guard": ["guard"], "lds-check": ["lds"],
+}
 
 
 def fake_python(path):
@@ -26,9 +31,8 @@ def invoke(link, env):
 def wrapper(request, tmp_path):
     # A separate repo lets us create or omit .venv without changing the real one.
     repo = tmp_path / "project with spaces"
-    (repo / "bin").mkdir(parents=True)
+    shutil.copytree(ROOT / "bin", repo / "bin")
     script = repo / "bin" / request.param
-    shutil.copy2(ROOT / "bin" / request.param, script)
     link = tmp_path / request.param
     link.symlink_to(script)
     env = os.environ.copy()
@@ -39,17 +43,7 @@ def wrapper(request, tmp_path):
 def assert_arguments(name, repo, result):
     assert result.returncode == 0, result.stderr
     args = result.stdout.splitlines()[1:]
-    if name == "sol-model":
-        assert args == ["-m", "sol.cli", "--help"]
-    else:
-        script = {
-            "gpu-lab": repo / "radiance" / "gpulab.py",
-            "gpu-lab-queue": repo / "radiance" / "workqueue.py",
-            "kld-compare": repo / "bin" / "kld-compare",
-        }[name]
-        assert len(args) == 2
-        assert Path(args[0]).resolve() == script
-        assert args[1] == "--help"
+    assert args == ["-BP", str(repo / "gpu_lab" / "__main__.py"), *WRAPPERS[name], "--help"]
 
 
 def test_python_override_through_symlink(wrapper, tmp_path):
@@ -90,6 +84,8 @@ def test_real_help_through_symlink(name, tmp_path):
     link.symlink_to(ROOT / "bin" / name)
     env = os.environ.copy()
     env["GPU_LAB_PYTHON"] = sys.executable
-    result = invoke(link, env)
+    result = subprocess.run([str(link), "--help"], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert "usage:" in result.stdout.lower()
+    expected = " ".join(["gpu-lab", *WRAPPERS[name]]) if name != "rdna4-exit" else "rdna4-exit"
+    assert expected in result.stdout

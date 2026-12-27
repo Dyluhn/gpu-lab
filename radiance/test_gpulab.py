@@ -13,11 +13,10 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+from gpu_lab.radiance import gpulab, workqueue
+
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
-sys.path.insert(0, str(HERE))
-import gpulab  # noqa: E402
-import workqueue  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("summarize", HERE / "harness/tools/gates/speed/summarize.py")
 summarize = importlib.util.module_from_spec(_spec)
@@ -1499,7 +1498,7 @@ class ContractWiring(unittest.TestCase):
         self.assertEqual(tail[-4:], ["-m", "/models/m.rad", "--num-speculative-tokens", "2"])
 
     def test_the_metrics_map_names_series_a_real_2_1_0_server_exports(self):
-        from contract.engine.metrics import JsonSum, _json_sum, load_map, parse_prometheus
+        from gpu_lab.contract.engine.metrics import JsonSum, _json_sum, load_map, parse_prometheus
         exported = parse_prometheus((FIXTURES / "metrics-2.1.0-27b-tp2.txt").read_text())
         stats = json.loads((FIXTURES / "stats-2.1.0-27b-tp2.json").read_text())   # its /stats, same server kind
         mapping = load_map(gpulab.METRICS_MAP).items()

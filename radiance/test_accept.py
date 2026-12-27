@@ -222,7 +222,7 @@ def test_accept_explicit_only_shell_selection():
 
 
 def test_accept_only_pass_summarize_and_gpulab_compare(tmp_path, capsys):
-    import gpulab
+    from gpu_lab.radiance import gpulab
     (tmp_path / 'steps').mkdir()
     (tmp_path / 'pass.json').write_text(json.dumps(dict(verdict='valid', label='test')))
     (tmp_path / 'steps/accept-t0.summary.json').write_text(json.dumps(dict(complete=True, pooled_acceptance=.55, tokens_per_step=2.5, checks=dict(consistency=dict(passed=True)))))

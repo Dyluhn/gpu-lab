@@ -25,5 +25,14 @@ jobs:
         run: cd src && python -m pytest -q -m slow
       - name: radiance adapter tests
         run: cd src && python -m unittest discover -s radiance -p 'test_*.py'
+      - name: Radiance acceptance controls
+        run: cd src && python -m pytest -q radiance/test_accept.py
       - name: Every command answers --help
         run: cd src && for c in bin/*; do "$c" --help > /dev/null || { echo "$c --help failed"; exit 1; }; done
+      - name: Build and check the installed commands
+        run: |
+          cd src
+          python -m pip install build
+          python -m build
+          python -m pip install dist/*.whl
+          python -I scripts/smoke_install.py

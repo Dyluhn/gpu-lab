@@ -1,7 +1,7 @@
 # Using gpu-lab with a new serving engine
 
-gpu-lab talks to engines over HTTP only. Anything that implements the OpenAI API works with `bin/gpu-lab-contract`
-and `bin/kld-compare --backend openai`; nothing in the core imports an engine. This page is the checklist.
+gpu-lab talks to engines over HTTP only. Anything that implements the OpenAI API works with `gpu-lab contract`
+and `gpu-lab kld --backend openai`; nothing in the core imports an engine. This page is the checklist.
 
 ## 1. What the server must expose
 
@@ -15,11 +15,12 @@ and `bin/kld-compare --backend openai`; nothing in the core imports an engine. T
 | `echo: true` + `logprobs` + `max_tokens: 0` (prompt logprobs) | `kld-compare --backend openai` | KLD between servers |
 | `GET /metrics` (Prometheus text) | contract cells that read engine counters | optional (see 2) |
 
-The contract never starts or stops a server. Start it yourself, then:
+Use `gpu-lab init api --template server` for a small API and determinism check.
+For a broader contract, start your server and select a matching metrics map.
 
 ```sh
-bin/gpu-lab-contract run --url http://127.0.0.1:8000 --model MODEL_ID \
-    --contract contract/contracts/fast.yaml --out runs/my-engine-fast --metrics-map my-engine.json
+gpu-lab contract run --url http://127.0.0.1:8000 --model MODEL_ID \
+    --contract fast --out runs/my-engine-fast --metrics-map my-engine.json
 ```
 
 Exit 0 pass, 1 fail, 3 incomplete (a cell was skipped or untested), 2 usage or server not answering.
@@ -56,10 +57,10 @@ preset in `contract/metrics_maps/` (`vllm.json`, `llamacpp.json`, `radiance.json
 
 ```sh
 curl -s http://127.0.0.1:8000/metrics | grep -E 'requests_running|kv'      # do the names exist?
-bin/gpu-lab-contract run ... --only features decode --out runs/smoke         # short run, read the stderr cells
+gpu-lab contract run ... --only features decode --out runs/smoke         # short run, read the stderr cells
 ```
 
-`contract/engine/fake_server.py` is a reference implementation of everything the contract reads (including a
+`gpu_lab/contract/engine/fake_server.py` is a reference implementation of everything the contract reads (including a
 `--no-metrics` mode); compare its responses with your engine's when a cell behaves unexpectedly.
 
 ## 4. Speed floors
@@ -72,7 +73,7 @@ own calibration prices the floor.
 ## 5. KL divergence between engines
 
 ```sh
-bin/kld-compare --backend openai --candidate-url http://127.0.0.1:8001 --reference-url http://127.0.0.1:8000 \
+gpu-lab kld --backend openai --candidate-url http://127.0.0.1:8001 --reference-url http://127.0.0.1:8000 \
     --prompts prompts.txt --top-k 20 --save-logprobs runs/kld/candidate
 ```
 

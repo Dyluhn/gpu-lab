@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from contract.engine import checks_features as features
+from gpu_lab.contract.engine import checks_features as features
 
 
 class _Client:

@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("yaml", reason="PyYAML not installed")
 
-from safety.lds_check import MAX_LDS_BYTES, check_object, find_readobj_tool, lds_limit_for
+from gpu_lab.safety.lds_check import MAX_LDS_BYTES, check_object, find_readobj_tool, lds_limit_for
 
 KERNEL = """
 #include <hip/hip_runtime.h>

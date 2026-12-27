@@ -1,5 +1,26 @@
 # Machine ceiling calibration
 
+## Measure an idle card
+
+Use `gpu-lab devices` to identify an idle card without a connected display.
+Replace the example address before running.
+
+```sh
+gpu-lab calibrate --device 0000:01:00.0 --out runs/card --dry-run
+gpu-lab calibrate --device 0000:01:00.0 --out runs/card
+```
+
+The preview verifies selection without a workload. The live command reserves
+the card, checks HIP identity, measures the available ceilings and writes
+`runs/card/machine.json`. The output directory must be new. For multiple cards,
+pass comma-separated addresses in rank order. See the [selection rules](../docs/FEEDBACK.md#pick-a-device)
+or start a [calibration and modeling project](../examples/workflows/model/gpu-lab.toml).
+
+## Low-level builder and profile updater
+
+`gpu-lab calibrate raw` is the installed equivalent of the following checkout
+command. It can update an existing machine file. Its `--dry-run` includes a build.
+
 `bin/gpu-lab-calibrate --cards PCI [PCI ...] --primary PCI --results NEW_DIR
 --machine machine.json [--seconds 3] [--arch gfxNNNN ...] [--dry-run]`
 
@@ -20,7 +41,7 @@ execute HIP, create a machine JSON, or back it up; it reads only the KFD topolog
 resolved only for an actual run. Builds do not need a visible GPU.
 
 **Single card / APU.** With one `--cards` entry, `peer.hip` is neither built nor run
-(`SKIP peer` is printed) and no `link_gbps` is written; `sol-model` then runs `tp=1`.
+(`SKIP peer` is printed) and no `link_gbps` is written; `gpu-lab sol` then runs `tp=1`.
 
 **RDNA 3 has no fp8 WMMA.** On gfx11 `wmmapeak` measures iu8, bf16 and fp16 and prints
 `SKIP matrix_tflops.fp8=unsupported_on_gfx11`; the machine JSON records it under

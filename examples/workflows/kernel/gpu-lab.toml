@@ -1,0 +1,14 @@
+# Use 'gpu-lab devices' to select an idle, non-display GPU. The worker
+# uses python3 on PATH and needs ROCm PyTorch. Review it before running.
+schema = 1
+name = "Gated projection comparison"
+
+[steps.projection]
+tool = "feedback"
+device = "REPLACE_WITH_PCI_ADDRESS"
+runner = "torch_worker.py"
+baseline = "separate.py"
+candidate = "joined.py"
+pairs = 3
+margin_pct = 2
+timeout = 180

@@ -1,14 +1,59 @@
-# gpu-lab's external Python tools, pinned at their newest releases (TOOLS.md lists each pin).
-# Install: `uv sync --all-groups` creates .venv here. The core of gpu-lab needs only PyYAML;
-# tests that need a missing tool SKIP by name (REQUIREMENTS.md R14).
-# PyPI's "TraceLens" is an unrelated project and PyPI's HTA lags GitHub (0.6.1 renamed its package to traceinsight),
-# so both come from their release tags.
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
 [project]
 name = "gpu-lab"
-version = "0.3.0"
-requires-python = ">=3.12,<3.13"
-dependencies = ["pyyaml"]   # safety/lds_check.py reads kernel metadata as YAML
+dynamic = ["version"]
+description = "Measure, analyze and test inference workloads on AMD GPUs"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "calibrate/NOTICE", "calibrate/LICENSE"]
+dependencies = ["pyyaml>=6"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
 
+[project.scripts]
+gpu-lab = "gpu_lab.cli:main"
+
+[project.urls]
+Source = "https://github.com/Dyluhn/gpu-lab"
+Issues = "https://github.com/Dyluhn/gpu-lab/issues"
+
+[tool.hatch.version]
+path = "gpu_lab/__init__.py"
+
+# A wheel contains only application code and its runtime resources. Source
+# tarballs keep the checkout layout so the same launchers work during builds.
+[tool.hatch.build]
+dev-mode-dirs = ["."]
+include = [
+    "/gpu_lab/**/*.py", "/gpu_lab/workflow/report.css", "/modelshape/__init__.py",
+    "/bin/*", "/calibrate/*.hip", "/calibrate/bench.hpp",
+    "/contract/contracts/*.yaml", "/contract/metrics_maps/*.json",
+    "/trace/categories.json", "/trace/categories/*.json", "/trace/trace_step.sh", "/trace/counter_probe.hip",
+    "/radiance/*.sh", "/radiance/metrics-map.json", "/radiance/releases.json",
+    "/radiance/harness/**/*.py", "/radiance/harness/**/*.sh", "/radiance/kld/*.sh", "/radiance/kld/*.py",
+    "/examples/workflows/*/gpu-lab.toml", "/examples/workflows/server/smoke.yaml",
+    "/examples/workflows/demo/fixtures/config.json", "/examples/workflows/demo/fixtures/machine.json",
+    "/examples/workflows/demo/fixtures/kernel_trace.csv", "/examples/workflows/demo/fixtures/reference.jsonl",
+    "/examples/workflows/demo/fixtures/candidate.jsonl", "/examples/feedback/*.py", "/examples/feedback/*.hip",
+]
+
+[tool.hatch.build.targets.wheel.sources]
+"bin" = "gpu_lab/bin"
+"calibrate" = "gpu_lab/calibrate"
+"contract" = "gpu_lab/contract"
+"trace" = "gpu_lab/trace"
+"radiance" = "gpu_lab/radiance"
+"examples" = "gpu_lab/examples"
+
+# Optional analysis tools are pinned for Python 3.12. Core commands need only PyYAML.
+# PyPI's TraceLens is unrelated and HTA on PyPI lags the traceinsight rename.
 [dependency-groups]
 dev = ["pytest==9.0.3"]
 trace = [
@@ -24,8 +69,11 @@ counters = [
 tuning = ["kernel_tuner==1.6.0"]
 serving = ["guidellm==0.8.1", "torch"]   # torch listed here only so the CPU source below applies to it
 
-[tool.uv]
-package = false
+[tool.uv.dependency-groups]
+trace = { requires-python = "==3.12.*" }
+counters = { requires-python = "==3.12.*" }
+tuning = { requires-python = "==3.12.*" }
+serving = { requires-python = "==3.12.*" }
 
 # GuideLLM (an HTTP load generator) depends on torch; PyPI's default torch wheel drags in ~2.8 GiB of CUDA
 # libraries that are useless on AMD cards. The CPU build is all it needs.

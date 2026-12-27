@@ -1,10 +1,14 @@
 #!/bin/sh
-# gpu-lab: radiance speed / A-B / KL / compare under one GPU-hygiene wrapper (radiance/gpulab.py says how).
-ROOT="$(dirname "$(readlink -f "$0")")/.."
-PY="${ROOT}/.venv/bin/python3"; [ -x "$PY" ] || PY=python3
-if [ "${1:-}" = feedback ]; then
-    shift
-    export PYTHONDONTWRITEBYTECODE=1
-    exec "${GPU_LAB_PYTHON:-$PY}" "$ROOT/feedback/cli.py" "$@"
+# Shared by PATH symlinks in a checkout and internal helpers shipped in wheels.
+set -eu
+ROOT=$(dirname "$(dirname "$(readlink -f "$0")")")
+PY="$ROOT/.venv/bin/python3"
+if [ -f "$ROOT/__main__.py" ]; then
+    # In the wheel, bin/ lives inside the package itself.
+    MAIN="$ROOT/__main__.py"
+    PY=${GPU_LAB_CLI_PYTHON:-python3}
+else
+    MAIN="$ROOT/gpu_lab/__main__.py"
+    [ -x "$PY" ] || PY=python3
 fi
-exec "${GPU_LAB_PYTHON:-$PY}" "$ROOT/radiance/gpulab.py" "$@"
+exec "${GPU_LAB_PYTHON:-$PY}" -BP "$MAIN" "$@"

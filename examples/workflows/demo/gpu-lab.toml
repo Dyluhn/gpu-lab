@@ -1,0 +1,39 @@
+# Offline walkthrough. All inputs are invented to demonstrate the tools.
+schema = 1
+name = "Inference walkthrough"
+synthetic = true
+
+# Both model steps share these paths, resolved next to this file.
+[model]
+config = "fixtures/config.json"
+machine = "fixtures/machine.json"
+compute_dtype = "fp16"
+bits = { dense_mlp = 8, attention = 8, kv = 16 }
+
+[steps.decode]
+tool = "sol"
+phase = "decode"
+batch = 1
+context = 4096
+
+[steps.prefill]
+tool = "sol"
+phase = "prefill"
+batch = 1
+context = 512
+
+# Four synthetic decode steps in nanoseconds. This trace is independent
+# of the modeled workloads above.
+[steps.timeline]
+tool = "trace"
+path = "fixtures/kernel_trace.csv"
+steps = 4
+categories = "generic_hip"
+limits = { min_busy_pct = 80, max_step_ms = 2.0 }
+
+# Example thresholds only. Choose limits against your own reference.
+[steps.quality]
+tool = "kld"
+reference = "fixtures/reference.jsonl"
+candidate = "fixtures/candidate.jsonl"
+limits = { max_kld_mean = 0.01, min_top1_agreement = 0.95 }

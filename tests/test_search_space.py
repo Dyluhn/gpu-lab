@@ -6,9 +6,9 @@ import subprocess
 
 import pytest
 
-from tuning.compile_search import build_manifest, compile_and_check_variant
-from tuning.manifest import SearchSpaceManifest
-from tuning.search_space import enumerate_search_space, load_search_space
+from gpu_lab.tuning.compile_search import build_manifest, compile_and_check_variant
+from gpu_lab.tuning.manifest import SearchSpaceManifest
+from gpu_lab.tuning.search_space import enumerate_search_space, load_search_space
 
 ROOT = Path(__file__).resolve().parent.parent
 SPACE = ROOT / "tuning" / "fixtures" / "vector_add.json"
@@ -68,7 +68,7 @@ def test_unknown_compile_placeholder_is_refused(tmp_path):
 
 def test_lds_checker_failure_rejects_compiled_variant(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    import tuning.compile_search as module
+    import gpu_lab.tuning.compile_search as module
     space = load_search_space(SPACE)
     candidate = enumerate_search_space(space)[0][0]
     monkeypatch.setattr(module.shutil, "which", lambda _: "fake-compiler")

@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from radiance.feedback import CORRECTNESS, filters, focus, overlay, parse, verify_loader
-from radiance.feedback_build import recipes
-from radiance.feedback_impact import ranked
-from radiance.feedback_model import capture_result, config, diagnose, thermal_check
-from radiance.feedback_profile import rank_profile
-from radiance.feedback_quality import compare_rows, reference_files, scores
-from radiance.feedback_reuse import ir_key
-from radiance.op_floors import HEADER
+from gpu_lab.radiance.feedback import CORRECTNESS, filters, focus, overlay, parse, verify_loader
+from gpu_lab.radiance.feedback_build import recipes
+from gpu_lab.radiance.feedback_impact import ranked
+from gpu_lab.radiance.feedback_model import capture_result, config, diagnose, thermal_check
+from gpu_lab.radiance.feedback_profile import rank_profile
+from gpu_lab.radiance.feedback_quality import compare_rows, reference_files, scores
+from gpu_lab.radiance.feedback_reuse import ir_key
+from gpu_lab.radiance.op_floors import HEADER
 
 
 def table(name, header, row):
@@ -333,9 +333,9 @@ def test_diagnose_refuses_busy_or_cached_and_wrong_card():
 
 
 def test_arrival_scheduling_keeps_long_requests(tmp_path):
-    from feedback.session import save
-    from radiance.feedback_arrival import breakdown, observations
-    from radiance.feedback_parity import check_reports
+    from gpu_lab.feedback.session import save
+    from gpu_lab.radiance.feedback_arrival import breakdown, observations
+    from gpu_lab.radiance.feedback_parity import check_reports
 
     data = diagnostic()
     assert observations(data) == []
@@ -376,7 +376,7 @@ def test_single_stream_missing_arrival_is_coverage_gap():
 
 
 def test_separate_cancellation_differences():
-    from radiance.feedback_parity import compare_outputs
+    from gpu_lab.radiance.feedback_parity import compare_outputs
 
     a, b = diagnostic(), diagnostic()
     early, other, late = b["interference"]["runs"][0]["phase"]["requests"]["outputs"]
@@ -432,7 +432,7 @@ def test_invalid_or_ambiguous_model_yaml(tmp_path, src):
 
 
 def test_reference_origin_distinguishes_batch_settings_and_corrupt_files(tmp_path):
-    from radiance.feedback_quality import compare_origin, teacher_identity, write_origin
+    from gpu_lab.radiance.feedback_quality import compare_origin, teacher_identity, write_origin
 
     teacher = {"model": "a", "tp": 1, "max-num-seqs": 1, "kv-cache-dtype": "bf16"}
     weights = {"edge_sha256": "sample", "bytes": 200}

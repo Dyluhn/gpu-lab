@@ -1,27 +1,32 @@
 # gpu-lab tools
 
-What each command answers, what it assumes, and how far it has been verified. No command assumes a model
-architecture or a machine (REQUIREMENTS.md R1/R2); radiance-specific code lives in
-`radiance/` only. Status words: **CPU-tested** = its tests pass without a GPU; **GPU-verified (date)** = run on a
-real card against a known answer; **GPU-unverified** = never run on a card.
+Start with `gpu-lab --help`. The [workflow guide](docs/WORKFLOWS.md) explains how to
+combine checks and maps every checkout launcher to its installed command.
+The tables below preserve dated hardware evidence for individual commands.
+`CPU-tested` means controls passed without a GPU. `GPU-verified` indicates a
+dated hardware run. `GPU-unverified` means the hardware path has no such result.
 
-Install the external tools: `uv sync --all-groups` (creates `.venv/`, pinned in `pyproject.toml` / `uv.lock`); set
-`UV_PROJECT_ENVIRONMENT` to put the environment on another disk.
-Tests: `python3 -m pytest -q -rs` (fast CPU suite; `-m slow` for the slow CPU tests) and `python3 -m unittest discover -s radiance -p 'test_*.py'`; a test whose tool
-is absent SKIPs by name.
+The optional tools use `uv sync --python 3.12 --all-groups`. Set
+`UV_PROJECT_ENVIRONMENT` to choose a different environment directory.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for installation by group and tests.
 
 ## Commands (`bin/`)
 
 | command | answers | assumes | status |
 |---|---|---|---|
+| `bin/gpu-lab` | unified command, also installed as `gpu-lab` | Linux, Python 3.11+ and PyYAML | CLI compatibility checks and installed-wheel smoke tests |
+| `gpu-lab doctor`, `gpu-lab devices` | which prerequisites are present and which AMD cards have connected displays | device inventory reads KFD sysfs without HIP | CPU-tested, plus read-only topology checks |
+| `gpu-lab init`, `demo`, `run`, `report` | can the same workflow and limits run locally and in CI? | trusted TOML and explicit paths | offline example, server fault controls, failure propagation and saved-report tests |
+| `gpu-lab calibrate` | measure selected cards into a new profile | same selection and locks as guarded feedback | device and command controls, see the low-level builder below for hardware evidence |
+| `gpu-lab benchmark` | run a specified HTTP load test | GuideLLM executable, endpoint and model ID | argument and preview tests |
 | [`bin/gpu-lab feedback`](docs/FEEDBACK.md) | Did this edit run correctly and change latency beyond noise? | explicit device, trusted worker with oracle or matching Radiance 2.9 tools | CPU controls in `tests/test_feedback*.py`. The guide includes reproducible hardware checks. |
-| `bin/gpu-lab` | speed, A/B, KL and acceptance passes for a radiance release | radiance 1.x by flags or `--profile P`; 2.x by a one-model YAML from `--profile tpN:ENTRY` (the release's fleet file), checked with `radiance --check` before any lock | GPU-verified 2026-11-17 on radiance 2.1.0 (27B, TP2): full speed pass valid, ident reproduced across restarts, KL 0.000000 against its own reference and 0.00117 for a bf16-KV control; 1.x flag path reaches the engine (no 1.x model left on disk to reproduce recorded numbers); `kernels` and `contract` (the serving contract, `contract/README.md`) GPU-verified 2026-11-18 |
+| `gpu-lab radiance` | speed, A/B, KL and acceptance passes for a radiance release | radiance 1.x by flags or `--profile P`; 2.x by a one-model YAML from `--profile tpN:ENTRY` (the release's fleet file), checked with `radiance --check` before any lock | GPU-verified 2026-11-17 on radiance 2.1.0 (27B, TP2): full speed pass valid, ident reproduced across restarts, KL 0.000000 against its own reference and 0.00117 for a bf16-KV control; 1.x flag path reaches the engine (no 1.x model left on disk to reproduce recorded numbers); `kernels` and `contract` (the serving contract, `contract/README.md`) GPU-verified 2026-11-18 |
 | `bin/gpu-lab-queue` | runs build / GPU jobs that sandboxed workers request | radiance plugin worktrees; `kbench` binaries listed in the queue config; own session runner `radiance/session.sh`; a request key its job does not take is refused | GPU-verified 2026-11-17: kbench job through `session.sh` on 0000:13:00.0 (HIP index proven, watchdog clean), unlisted binary refused by name |
 | `bin/gpu-guard` | is the card idle, locked and healthy before and after a job | machine config for locks | GPU-verified 2026-11-17 (every calibrate run went through it) |
 | `bin/gpu-safe-exit` | how to tear a GPU process down without a driver hang: SIGTERM, grace period, SIGKILL only if needed, settle delay (`--dry-run` sends nothing) | RDNA 3 or RDNA 4; the PID of a process you own | GPU-verified 2026-12-07 on 0000:13:00.0 (gfx1201): a WMMA process at 100% busy torn down by SIGTERM in 1.6 s, VRAM back to its idle 60.0 MB exactly, the next kernel ran correctly, no amdgpu fault in the kernel log |
 | `bin/rdna4-exit` | the same as `bin/gpu-safe-exit` (backward-compatible name) | as above | as above |
 | `bin/lds-check` | will a kernel object exceed the LDS limit of its own target; VGPRs, SGPRs, spills and scratch per kernel | `llvm-readobj` on PATH or under `$ROCM_PATH`; gfx10/11/12 limit 64 KiB per workgroup (`--max-lds` overrides) | verified 2026-12-07 on real gfx1103 and gfx1201 objects (calibrate's `wmmapeak`: 36864 B tiles PASS; a 40960 B kernel + 32 KiB dynamic FAILs on both) |
-| `bin/sol-model` | the speed-of-light floor of one decode or prefill step, per card, and what bounds it | model from `config.json` (families in `modelshape/families.py`, incl. Flash-Next's hyper-connections, sparse-attention indexer and host-side n-gram table); measured ceilings from `calibration` in the machine config, never datasheet values | param counts exact for 12 families (adds Mistral, Gemma 4 dense and MoE, Qwen4 MoE, Ling `bailing_moe` V1/V2, each against the Hugging Face safetensors count); `--family-module` registers others (`docs/ADDING_A_MODEL.md`); `--best-effort` warns instead of refusing and its counts are unverified; fractional `--bits` per class, `--spec-depth`, tp=1 without `link_gbps`, a clear error when fp8 was not calibrated (RDNA 3); checked against a real pass 2026-11-17 (below) |
+| `bin/sol-model` | the speed-of-light floor of one decode or prefill step, per card, and what bounds it | model from `config.json` (families in `gpu_lab/modelshape/families.py`, incl. Flash-Next's hyper-connections, sparse-attention indexer and host-side n-gram table); measured ceilings from `calibration` in the machine config, never datasheet values | param counts exact for 12 families (adds Mistral, Gemma 4 dense and MoE, Qwen4 MoE, Ling `bailing_moe` V1/V2, each against the Hugging Face safetensors count); `--family-module` registers others (`docs/ADDING_A_MODEL.md`); `--best-effort` warns instead of refusing and its counts are unverified; fractional `--bits` per class, `--spec-depth`, tp=1 without `link_gbps`, a clear error when fp8 was not calibrated (RDNA 3); checked against a real pass 2026-11-17 (below) |
 | `bin/gpu-lab-calibrate` | this machine's ceilings: stream GB/s, host-to-device GB/s, WMMA TFLOP/s per dtype, dispatch µs (plain and graph), card-to-card GB/s | cards given as PCI addresses; writes `calibration` and `calibration_cards` into the machine config after a backup (`calibrate/README.md`) | GPU-verified 2026-11-17 on both cards (numbers below); 2026-12-07 on 0000:13:00.0 with the ISA detected from the KFD topology (gfx1201), peer skipped for one card; against 2026-11-17: stream and H2D within 0.2%, WMMA within 1% (0.5 s windows, not the default 3 s), dispatch 4–5% lower. RDNA 3: every benchmark builds for gfx1100/gfx1103/gfx1151 and emits real `v_wmma_*_bf16/f16/iu8` (fp8 SKIPped); not yet run on an RDNA 3 card |
 | `bin/trace-analyze` | where device time goes, by op class, per rank; busy vs idle | rocprofv3 CSV/JSON or a PyTorch trace; categories in `trace/categories.json` or `--categories FILE\|generic_hip\|radiance\|vllm` | CPU-tested; `trace/trace_step.sh probe` builds the counter probe for the detected ISA |
 | `bin/kld-compare` | KL, perplexity and top-K agreement between two models | `--backend exllamav3` (default): EXL3 format via exllamav3's `model_diff`; `--backend openai`: any two OpenAI-compatible servers that return prompt logprobs (top-K approximation, labelled so); `--backend saved`: two saved logprob/logit files (`kld/README.md`) | exllamav3 path GPU-verified 2026-11-17 (see exllamav3 row); openai and saved backends CPU-tested against an in-process fake server |

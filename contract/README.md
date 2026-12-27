@@ -1,5 +1,19 @@
 # The serving contract
 
+To check a running server, use `gpu-lab contract run`. The presets `fast`,
+`full` and `soak` ship with the package, along with `vllm`, `llamacpp`,
+`radiance` and `minimal_http_only` metrics maps. You can also pass file paths.
+For an editable, small API check, see the [server workflow](../docs/WORKFLOWS.md#contract).
+
+```sh
+gpu-lab contract run --url http://127.0.0.1:8000 --model MODEL_ID \
+  --contract fast --metrics-map vllm --out runs/fast --json
+```
+
+Add `--config`, `--machine` and `--compute-dtype` for the efficiency checks.
+A run with missing coverage can return `3`. The separate `gpu-lab radiance contract`
+command manages release-specific server passes.
+
 A kernel or engine change is not done until it holds at every operating point a serving engine is assumed to
 handle, not only the one it was tuned at. This directory makes that a gate: a contract file lists the points and the
 bars, a runner measures each point against a live OpenAI-compatible server, and a verdict is computed by rule.
@@ -24,7 +38,7 @@ Nothing here needs a person to remember to look at C=4.
 
 ## Layers
 
-- **Engine layer** (`contract/engine/`, engine-agnostic): `bin/gpu-lab-contract` talks to any OpenAI-compatible
+- **Engine layer** (`gpu_lab/contract/engine/`, engine-agnostic): `gpu-lab contract` talks to any OpenAI-compatible
   server over HTTP. It does not start servers. Engine-specific metric names come from a metrics map file
   (default: the vLLM names, which radiance also exports).
 - **Kernel layer** (`radiance/kernel_contract.py`, radiance-only): runs rad-kbench at the contract's batch sizes and
@@ -37,7 +51,7 @@ Nothing here needs a person to remember to look at C=4.
   repeats rad-kbench with `--max-tok N` for sizes still untested. A largest `M` equal to S x (spec depth + 1) is
   ambiguous: the declaration at S sequences can cap row-per-sequence ops even when a server with more sequences
   serves larger batches. Larger sizes stay `untested`, with a reason asking for `--max-seqs`.
-  `gpu-lab kernels --max-seqs N` forwards the sequence count on every run when explicitly given; its default is 8,
+  `gpu-lab radiance kernels --max-seqs N` forwards the sequence count on every run when explicitly given; its default is 8,
   stock rad-kbench 2.1.0's fixed value, which is not forwarded. `--tp N` (default 1, forwarded only above 1) declares
   rank 0's shard shapes for N-card tensor parallelism on the selected benchmark card. Both require positive integers
   and a patched rad-kbench; stock rejects the flags and the gate reports a crash. The result records both values
@@ -49,7 +63,7 @@ Nothing here needs a person to remember to look at C=4.
   device speed cells `untested` (`no --bench report`); malformed Speed evidence is refused with its line number.
   Per-row invariance (row i of an M-row call equals that row alone) is not a kernel cell: rad-kbench cannot compare
   one row across M, so it is judged end to end by the engine layer's `invariance` check at every contract batch size.
-- **Wiring** (`radiance/gpulab.py`): `gpu-lab contract` starts radiance through the speed-pass harness (same locks,
+- **Wiring** (`gpu_lab/radiance/gpulab.py`): `gpu-lab radiance contract` starts radiance through the speed-pass harness (same locks,
   hygiene, clocks and kernel-log verdict as a speed pass) and runs the engine layer as the pass's only step. On a
   2.x release one command runs every server variant a tier needs and exits with their merged verdict ("Tiers").
 
@@ -98,7 +112,7 @@ each used ceiling's value and measurement date. The top-level `calibration.strea
 bandwidth, appropriate for a tensor-parallel step waiting on its slowest rank; a kernel on a faster single card
 must use that card's own ceiling. There is no fallback to the top-level calibration. The serving runner's `--card
 PCI` does the same for a single-card server (refused with `--tp` 2 or more).
-`gpu-lab kernels` passes `--machine PATH --card PCI` when the machine file declares `kernel_card`; without
+`gpu-lab radiance kernels` passes `--machine PATH --card PCI` when the machine file declares `kernel_card`; without
 that explicit PCI selection it passes neither, since a visibility index alone cannot establish the mapping.
 Direct `run` and `judge` require both options for speed. Missing card measurements, a required ceiling,
 `--card`, or `--machine` leaves every speed cell untested. The selected card must supply `stream_gbps`,
@@ -167,7 +181,7 @@ dispatch), the component times `memory_ms`, `compute_ms`, `link_ms`, `host_ms`, 
 = max(memory, compute) + link + host, the floor if the engine cannot overlap its collectives and host transfers with
 the rest (evidence only: the rule judges `floor_ms`). A two-card prefill behind a slow link reads as `bound: link`.
 
-**A tensor-parallel server judged at a stated link** (`--project-link-gbps G`; gpu-lab contract passes it for a TP
+**A tensor-parallel server judged at a stated link** (`--project-link-gbps G`; gpu-lab radiance contract passes it for a TP
 pass from the machine file's `project_link_gbps`). Every efficiency cell then judges a projected step: measured -
 B / link_gbps + B / G, where B is what the server says it moved over the link in that step (metrics map
 `link_bytes`, rank 0's all-reduce bytes; the SOL model's link bytes when it says nothing), link_gbps the measured
@@ -258,7 +272,7 @@ the count grows by one a word. Either way each request's `usage.prompt_tokens` m
   alone, then all at once. It sizes itself: when the metrics map's `kv_capacity_tokens` reads C, L = (C - requests x
   tokens / 2) / requests (capped so L + tokens fits the max model length, at least 16), so every prompt fits at
   admission and decoding overflows the KV by about requests x tokens / 2; a server holding more than
-  `max_kv_tokens` is not the small-KV variant this is for and every cell is `untested` (gpu-lab contract runs it in
+  `max_kv_tokens` is not the small-KV variant this is for and every cell is `untested` (gpu-lab radiance contract runs it in
   its `-kv` pass); with C unknown, L = `prompt_tokens`. The sizing is in each cell's evidence. Cells per request
   (`request=N`): `tokens` and `logprob_delta`, its output together against its output alone by invariance's rule with
   preemption's own `tie_nats` and `max_logprob_delta` (the contracts set invariance's). A request that errors (or
@@ -330,7 +344,7 @@ Ready-made presets live in `contract/metrics_maps/` and are passed via `--metric
 
 **Writing your own map**: start from `minimal_http_only.json` (so unexported vLLM defaults do not stay active) and fill in the canonical keys your server exports: a Prometheus series name (`"myengine:running"`), a label-filtered series (`{"series": "...", "labels": {"engine": "0"}}`), a JSON endpoint sum (`{"json": "/stats", "sum": ["a.b", ...]}`), or `null`. Keys starting with `_` are ignored as comments; any other unknown key is refused on load.
 
-**Machine calibration templates**: `contract/machine.single.example.json` (single GPU or APU, no `link_gbps`) and `contract/machine.tp2.example.json` (dual GPU with `link_gbps` and per-card `calibration_cards`) show the schema `--machine` expects. Populate real ceilings with `bin/calibrate` rather than using the placeholder numbers.
+**Machine calibration templates**: `contract/machine.single.example.json` (single GPU or APU, no `link_gbps`) and `contract/machine.tp2.example.json` (dual GPU with `link_gbps` and per-card `calibration_cards`) show the schema `--machine` expects. Populate the profile with measurements from `gpu-lab calibrate` before using it.
 
 ## Results and verdict
 
@@ -339,7 +353,7 @@ server URL, model id, the server facts it ran with (max model length, max-num-se
 was taken, the prompt mode), the SOL inputs, every cell (`check`, `point`, `rule`, `status`, `value`, `bar`,
 `reason`, `evidence`) and the verdict. Verdict: `fail` if any cell failed; else `incomplete` if any cell the contract
 asks for was skipped or untested (or there are none); else `pass`. Exit 0 pass, 1 fail, 3 incomplete, 2 usage or a
-server that does not answer at start. `bin/gpu-lab-contract verdict R1.json R2.json ... [--out MERGED.json]`
+server that does not answer at start. `gpu-lab contract verdict R1.json R2.json ... [--out MERGED.json]`
 (`--out` writes the merged result: the source paths and their contracts' names and hashes, the cells, the counts and
 the verdict) merges passes run against
 different server variants (for example spec off and spec on): per (`check`, `point`, `rule`), a cell passed in one
@@ -350,7 +364,7 @@ two (fast's decode and full's: different points and bars) is refused.
 
 ## Controls
 
-`contract/engine/fake_server.py` (model and switches in `fake_model.py`) is a stdlib OpenAI-compatible server with a
+`gpu_lab/contract/engine/fake_server.py` (model and switches in `fake_model.py`) is a stdlib OpenAI-compatible server with a
 deterministic toy model, a batching engine loop whose step time grows with its rows, a block prefix cache, and one
 switch per failure the contract exists to catch: prefix cache off (`cache_off`), wrong output on a hit
 (`cache_wrong`), wrong output after an eviction (`evict_wrong`), batch-dependent output (`batch_variant`, from
@@ -379,7 +393,7 @@ fake (must pass) and against its switch (must fail, naming the cell and rule). N
 - **soak** (`soak.yaml`): half an hour of mixed load watching for drift, KV growth, errors and stuck requests. Full
   leaves its section out, so full is `incomplete` until a soak run's result is merged in.
 
-One command per tier (radiance 2.x, `gpu-lab contract --contract fast|full`) runs every server variant the contract
+One command per tier (radiance 2.x, `gpu-lab radiance contract --contract fast|full`) runs every server variant the contract
 needs inside one GPU session, each configuration written and checked with `radiance --check` before any lock:
 
 | pass | when | what |
@@ -390,8 +404,8 @@ needs inside one GPU session, each configuration written and checked with `radia
 | `<label>-soak` | the contract's tier is full | `soak.yaml` |
 
 `--only` narrows every pass. A pass that is not valid ends the command with that pass named. The exit is the merged
-verdict (`bin/gpu-lab-contract verdict ... --out <label>/contract/merged.json`, which lists each pass's result). A
-release ships when the kernel layer's `full` run and `gpu-lab contract --contract full --spec-depth N` both exit 0;
+verdict (`gpu-lab contract verdict ... --out <label>/contract/merged.json`, which lists each pass's result). A
+release ships when the kernel layer's `full` run and `gpu-lab radiance contract --contract full --spec-depth N` both exit 0;
 another shipped draft depth M adds `--spec-depth M --only spec decode`, merged with the first.
 
 ## First live runs (2026-11-18, radiance 2.1.0, Qwen3.8-27B 8-bit, TP2)
