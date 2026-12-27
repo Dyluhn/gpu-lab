@@ -208,7 +208,12 @@ def test_decode_step_from_the_engine_counter(fake):
 
 @pytest.mark.slow
 def test_decode_without_sol_inputs_skips_efficiency_and_cliff(fake):
-    cells = checks_perf.decode(fake(sol=False), E.decode)
+    # Match the clean timing control. With 2 ms steps a short host scheduling
+    # delay alone can cross the tail-ratio limit on an otherwise healthy server.
+    cells = checks_perf.decode(fake(sol=False, timing=Timing(base_ms=10.0)), E.decode)
+    tails = [c for c in cells if c.rule == "p99_over_p50"]
+    assert {c.point for c in tails} == {"C=1", "C=2", "C=4", "C=max"}
+    assert_all_pass(tails)
     skipped = {(c.point, c.rule) for c in cells if c.status == "skip"}
     assert {rule for _, rule in skipped} == {"efficiency", "cliff"}
     assert all(c.reason == NO_SOL for c in cells if c.rule == "efficiency")
