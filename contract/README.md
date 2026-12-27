@@ -211,8 +211,12 @@ the count grows by one a word. Either way each request's `usage.prompt_tokens` m
   starts when every request has produced `warm_tokens` and ends when the first request finishes. Per cell: aggregate
   tok/s in the window (a chunk counts as usage.completion_tokens over the chunk count, so a spec step's several tokens
   count); each request's inter-token gaps, p50 and p99 (the cell holds the worst request's ratio); step time = the
-  engine's decode-step counter delta over the window when the metrics map names one (`decode_steps`, and
-  `decode_step_seconds` if exported), else the median inter-token gap. Efficiency = SOL decode floor
+  engine's decode-step counter delta within the window when the metrics map names one (`decode_steps`, and
+  `decode_step_seconds` if exported), else the median inter-token gap. The closing counter read starts
+  one to eight chunks early so that the server can respond while all streams are active. Each JSON route
+  is fetched once per snapshot. If either read falls outside the shared window, GPU Lab discards the
+  deltas, uses the median gap for timing and marks mapped graph checks as skipped. Throughput and gap
+  statistics still use the full window. Efficiency = SOL decode floor
   (batch C, context = prompt + midpoint of the window) / step time, when `--config` and `--machine` are given; without
   them efficiency and cliff cells are `skip` ("no SOL inputs (--config/--machine)"). Rules: efficiency >=
   `min_efficiency`, and an efficiency above 1 fails ("floor above measured: a ceiling, the bits or the workload is

@@ -94,6 +94,26 @@ def test_metrics_reader_skips_prometheus_get_when_no_series_mapped():
     assert client.json_calls == ["/stats"]
 
 
+def test_json_metrics_share_one_fetch_per_route_in_each_snapshot():
+    class Client:
+        def __init__(self):
+            self.calls = []
+
+        def get_json(self, path, timeout):
+            self.calls.append(path)
+            return {"steps": len(self.calls), "recorded": 1}
+
+    client = Client()
+    reader = MetricsReader(client, {
+        "graph_steps": JsonSum("/stats", ("steps",)),
+        "link_bytes": JsonSum("/link", ("steps",)),
+        "graph_passes": JsonSum("/stats", ("steps", "recorded")),
+    })
+    assert reader.read() == {"graph_steps": 1, "link_bytes": 2, "graph_passes": 2}
+    assert reader.read() == {"graph_steps": 3, "link_bytes": 4, "graph_passes": 4}
+    assert client.calls == ["/stats", "/link", "/stats", "/link"]
+
+
 def test_fake_server_no_metrics_flag_returns_404():
     with FakeServer(metrics=False, timing=QUICK) as server:
         client = Client(server.url, timeout=10)

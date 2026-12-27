@@ -58,9 +58,15 @@ def measure_decode(env: Env, c: int, prompt_tokens: int, tokens: int, warm: int)
                     for i in range(c)])
     before = after = None
     if env.metrics is not None and env.metrics.has("decode_steps"):
-        if tracker.wait(lambda counts, done: all(n >= warm for n in counts) or any(done), env.client.timeout):
+        # The first chunk can be a single prefill token even with speculative decoding.
+        start = max(1, warm + int(k > 1))
+        # Reading after a stream finishes includes steps at *lower* concurrency. Leave
+        # room for the HTTP round trip, then verify both reads against the actual window.
+        stop = tokens - max(1, min(8, (tokens - warm) // 4))
+        if tracker.wait(lambda counts, done: min(counts) >= start or any(done), env.client.timeout):
+            read_start = time.monotonic()
             before, t_before = _counters(env), time.monotonic()
-        if tracker.wait(lambda counts, done: any(done), env.client.timeout):
+        if before and tracker.wait(lambda counts, done: max(counts) >= stop or any(done), env.client.timeout):
             after, t_after = _counters(env), time.monotonic()
     results = run.join()
     error = first_error(results)
@@ -69,12 +75,19 @@ def measure_decode(env: Env, c: int, prompt_tokens: int, tokens: int, warm: int)
     window = decode_window(results, warm * k)
     if isinstance(window, str):
         raise NoSample(_ended_early(env), window)
-    step = counter_step_ms(before, after, t_after - t_before) if before and after else None
+    counters, step = {}, None
+    if before and after:
+        if read_start < window.t0 or t_after > window.t1:
+            counters["counter_note"] = "counter read outside the shared decode window"
+            after = None
+        else:
+            counters["counter_window_s"] = t_after - t_before
+            step = counter_step_ms(before, after, counters["counter_window_s"])
     used = [(s.usage or {}).get("prompt_tokens") for s in results]
     prompt = sum(used) / c if all(isinstance(u, int) for u in used) else float(prompt_tokens)
     return {"c": c, "step_ms": step or window.median_gap_ms,
             "step_from": "decode-step counter" if step else "median inter-token gap",
-            "context": round(prompt + window.mid_tokens), "prompt_tokens": prompt, **window.evidence(),
+            "context": round(prompt + window.mid_tokens), "prompt_tokens": prompt, **window.evidence(), **counters,
             "decode_steps_counted": delta(before, after, "decode_steps"),
             **{f"{k}_counted": delta(before, after, k)
                for k in ("graph_steps", "graph_recorded", "graph_passes", "link_bytes")}}
@@ -123,7 +136,9 @@ def _graph_cells(env: Env, rows: list, sec) -> list[Cell]:
 
     measured = [s for _, s, _ in rows if s is not None]
     missing = [k for k in ("graph_steps", "decode_steps") if not have(k)]
-    if not missing and measured and all(s["graph_steps_counted"] is None for s in measured):
+    if not missing and measured and all(
+        s["graph_steps_counted"] is None and "counter_note" not in s for s in measured
+    ):
         missing = ["graph_steps"]   # mapped, but the server exports no such series
     if missing:
         why = (f"no graph-replay counter: the metrics map key {' and '.join(missing)} names no series this server "
@@ -147,13 +162,14 @@ def _graph_cells(env: Env, rows: list, sec) -> list[Cell]:
         evidence = {"replayed": replayed, "recorded": recorded, unit: total}
         on_graph = None if replayed is None else replayed + (recorded or 0)
         fraction = on_graph / total if on_graph is not None and total else None
-        cell = at_least("decode", point, "graph_replay", fraction, sec.min_fraction, none, evidence)
+        reason = s.get("counter_note", none)
+        cell = at_least("decode", point, "graph_replay", fraction, sec.min_fraction, reason, evidence)
         if cell.status == "fail":
             cell.reason = f"{total - on_graph:.0f} of {total:.0f} decode {noun} ran eagerly, not on a recorded graph"
         cells.append(cell)
         if recording:
             share = recorded / total if recorded is not None and total else None
-            cells.append(at_most("decode", point, "graph_rerecord", share, sec.max_recorded, none, evidence))
+            cells.append(at_most("decode", point, "graph_rerecord", share, sec.max_recorded, reason, evidence))
     return cells
 
 

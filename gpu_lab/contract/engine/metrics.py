@@ -118,12 +118,12 @@ class MetricsReader:
 
     def read(self) -> dict[str, float | None]:
         """Canonical name -> value; None when the map names no series or the server exports none that match.
-        /metrics and each JSON route are fetched once a read, so every value of one read is from the same moment.
+        Fetch each route once per read, so counters from the same page share one snapshot.
         When no entry maps to a Prometheus series, /metrics is not fetched at all."""
         has_prom = any(isinstance(s, Series) for s in self.mapping.values())
         parsed = parse_prometheus(self.client.get_text("/metrics", timeout=30)) if has_prom else {}
-        pages = {s.path: self.client.get_json(s.path, timeout=30)
-                 for s in self.mapping.values() if isinstance(s, JsonSum)}
+        paths = dict.fromkeys(s.path for s in self.mapping.values() if isinstance(s, JsonSum))
+        pages = {path: self.client.get_json(path, timeout=30) for path in paths}
         return {name: _json_sum(pages[s.path], s) if isinstance(s, JsonSum) else _value(parsed, s, name in FRACTIONS)
                 for name, s in self.mapping.items()}
 

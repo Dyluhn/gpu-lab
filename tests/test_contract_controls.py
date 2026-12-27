@@ -9,6 +9,7 @@ round trip stays a small share of a one-step prefill; checks that judge no time 
 from __future__ import annotations
 
 import dataclasses
+import threading
 from pathlib import Path
 
 import pytest
@@ -120,6 +121,56 @@ def test_graph_eager_fallback_read_from_a_json_page_fails_that_point(fake):
 
 
 @pytest.mark.slow
+def test_decode_counters_are_read_while_all_streams_are_running(fake, monkeypatch):
+    # Admit one prompt per step. C=6 passes through C=4 as the streams drain.
+    env = fake("graph_fallback_at=4", metrics_map=STATS_MAP, sol=False, timing=Timing(prefill_budget=64))
+    read, running = env.metrics.read, []
+
+    def sample():
+        values = read()
+        running.append(values["running"])
+        return values
+
+    monkeypatch.setattr(env.metrics, "read", sample)
+    cells = checks_perf.decode(env, dataclasses.replace(E.decode, concurrency=(4, "max")))
+    assert running == [4, 4, 6, 6]
+    for cell in cells:
+        if cell.rule == "efficiency":
+            assert 0 < cell.evidence["counter_window_s"] <= cell.evidence["window_s"]
+    assert {c.point: c.status for c in cells if c.rule == "graph_replay"} == {"C=4": "fail", "C=max": "pass"}
+
+
+@pytest.mark.slow
+def test_decode_discards_a_counter_read_that_finished_outside_the_window(fake, monkeypatch):
+    env = fake("graph_fallback_at=2", metrics_map=STATS_MAP, sol=False)
+    stream, read = env.stream, env.metrics.read
+    finished = threading.Event()
+    first = True
+
+    def end_stream(*args, **kwargs):
+        result = stream(*args, **kwargs)
+        finished.set()
+        return result
+
+    def late_snapshot():
+        nonlocal first
+        if not first:
+            assert finished.wait(5)
+        first = False
+        return read()
+
+    monkeypatch.setattr(env, "stream", end_stream)
+    monkeypatch.setattr(env.metrics, "read", late_snapshot)
+    cells = checks_perf.decode(env, dataclasses.replace(E.decode, concurrency=(2,)))
+    graph = [c for c in cells if c.rule == "graph_replay"]
+    assert [(c.point, c.status) for c in graph] == [("C=2", "skip")]
+    assert "outside" in graph[0].reason
+    evidence = next(c.evidence for c in cells if c.rule == "efficiency")
+    assert evidence["step_from"] == "median inter-token gap"
+    assert evidence["decode_steps_counted"] is None and evidence["link_bytes_counted"] is None
+
+
+@pytest.mark.slow
 def test_graph_recorded_every_step_fails_rerecord_not_replay(fake):
     cells = checks_perf.decode(fake("graph_rerecord", metrics_map=STATS_MAP, sol=False), E.decode)
     assert {k for k, v in graph_rules(cells).items() if v == "fail"} == {
@@ -187,6 +238,7 @@ def test_spec_reports_draft_acceptance_from_the_counters(fake):
     cells = checks_perf.spec(fake(spec_depth=2, metrics_map=FIXTURES / "fake-metrics.json"), E.spec, E.decode)
     assert_all_pass(cells)
     assert {c.evidence["draft_acceptance"] for c in cells if c.rule == "efficiency"} == {1.0}
+    assert {c.evidence["step_from"] for c in cells if c.rule == "efficiency"} == {"decode-step counter"}
 
 
 @pytest.mark.slow
